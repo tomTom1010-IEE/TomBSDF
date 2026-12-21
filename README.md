@@ -25,6 +25,10 @@ Seven modern entries cover opaque / cutout surfaces, premultiplied Alpha, Back/F
 
 The material interface is in 0.2.1. The additional render passes need the **Reflections add-on from Infrastructure 0.2.0**, not just the two public zipmods. Without it, use normal probes and sky. Existing scenes do not opt into a new mirror.
 
+[![Reflection fallback: planar, screen space, local probes and sky share each pixel's reflection](docs/diagrams/TomBSDF-Reflection-Flowchart.en.svg)](https://tomtom1010-iee.github.io/TomBSDF/#architecture)
+
+**Reflection flowchart:** [English SVG](docs/diagrams/TomBSDF-Reflection-Flowchart.en.svg) · [Chinese SVG](docs/diagrams/TomBSDF-Reflection-Flowchart.zh-CN.svg) · [Dark version on the showcase](https://tomtom1010-iee.github.io/TomBSDF/#architecture)
+
 [Scene setup and troubleshooting](Tools/Showcase/Reflections.md) · [Reflections parameters](https://tomtom1010-iee.github.io/TomBSDF/Reference.html#reflections) · [Offline manual](docs/TomBSDF-UserManual.en.md) · [Rainline example](Tools/Showcase/Reflections.md#rainline-example)
 
 ## Use and Scope

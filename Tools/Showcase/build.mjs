@@ -89,6 +89,17 @@ const parameters = JSON.parse(await fs.readFile(path.join(docs, 'parameter-data.
 const count = parameters.shaders.reduce((n, item) => n + item.properties.length, 0);
 if (parameters.shaders.length !== 8 || count !== 653) throw new Error('Parameter contract changed; review reference scope before publishing');
 
+// The light diagrams are the editable originals. Embed the site palette so the
+// full-size view and the downloaded SVG match the preview without external CSS.
+const chartTheme = await fs.readFile(path.join(root, 'Tools/Showcase/flowchart-dark.css'), 'utf8');
+for (const lang of ['en', 'zh-CN']) {
+  const base = 'docs/diagrams/TomBSDF-Reflection-Flowchart';
+  const chart = await fs.readFile(path.join(root, `${base}.${lang}.svg`), 'utf8');
+  const end = chart.indexOf('</style>');
+  if (end < 0) throw new Error(`Missing embedded flowchart styles: ${lang}`);
+  await write(`${base}.dark.${lang}.svg`, chart.slice(0, end) + chartTheme.trimEnd() + '\n    ' + chart.slice(end));
+}
+
 await write('docs/index.html', showcase(groups, images, true));
 await write('docs/Gallery.html', showcase(groups, images, false));
 
