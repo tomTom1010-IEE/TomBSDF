@@ -1,0 +1,16 @@
+{
+  "ReflectionsEnabled": "Enable environment specular on this material. Off rejects planar, SSR, local probes and sky, not direct lights. Non-default tier controls require the optional reflections provider.",
+  "ReflectionIntensity": "Scale the final environment reflection after the tiers have been combined. This is brightness, not a share passed to another source.",
+  "PlanarReflectionMask": "Shared receiver mask: red gates planar reflection, green gates SSR. White permits both. Black still allows local probes and sky.",
+  "PlanarReflectionWeight": "Share accepted from a matching, selected plane. Zero skips it. Remaining coverage passes to SSR, probes and sky. Requires the optional provider and a Planar Reflection Surface.",
+  "PlanarReflectionGroup": "Integer matching PlanarPlaneGroup on the surface item. Group 0 is valid. The surface must also cover the receiver.",
+  "PlanarBaseWeight": "Multiply the planar share for the substrate. Does not change coat coverage or roughness.",
+  "PlanarCoatWeight": "Multiply the planar share for the coat. Use a smooth coat over a rough substrate for a wet surface.",
+  "PlanarNormalDistortion": "Scale normal-driven displacement of the mirror lookup. Reduce it if waves stretch the last visible texel at the frame edge.",
+  "PlanarStretch": "Scale stretching of the planar reflection. Keep 1 for the normal response.",
+  "SSRWeight": "Share of remaining coverage accepted from reliable screen-space hits. Requires the optional provider and a Screen Space Reflection Settings item. Misses continue to probes and sky.",
+  "SSRBaseWeight": "Multiply the screen-space reflection share for the substrate only.",
+  "SSRCoatWeight": "Multiply the screen-space reflection share for the coat only. This does not add a coat.",
+  "ProbeWeight": "Accept this fraction of a valid local probe on the remaining coverage. A dark probe is still valid. Unused coverage continues to sky.",
+  "SkyWeight": "Accept this fraction of the final sky fallback. Zero leaves no environment contribution on the unused share. This does not switch off the scene sky."
+}

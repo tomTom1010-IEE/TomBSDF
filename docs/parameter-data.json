@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "0.2.0",
-  "source": "Manifest and per-shader tooltip catalog; ME names omit the leading underscore.",
+  "version": "0.2.1",
+  "source": "MaterialEditor manifest, per-shader tooltips and editorial reflection notes. ME names omit the leading underscore.",
   "shaders": [
     {
       "name": "tom/RectAreaLight",
@@ -652,17 +652,73 @@
           "description": "Scales the blended Unity SH and Tom SH Volume diffuse illumination. Does not create bounced light when no environment data exists."
         },
         {
+          "name": "PlanarReflectionMask",
+          "type": "Texture",
+          "category": "Reflections",
+          "range": "",
+          "default": "",
+          "description": "Shared receiver mask: red gates planar reflection, green gates SSR. White permits both. Black still allows local probes and sky."
+        },
+        {
+          "name": "PlanarReflectionWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "0",
+          "description": "Share accepted from a matching, selected plane. Zero skips it. Remaining coverage passes to SSR, probes and sky. Requires the optional provider and a Planar Reflection Surface."
+        },
+        {
+          "name": "PlanarBaseWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the planar share for the substrate. Does not change coat coverage or roughness."
+        },
+        {
+          "name": "PlanarCoatWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the planar share for the coat. Use a smooth coat over a rough substrate for a wet surface."
+        },
+        {
+          "name": "PlanarNormalDistortion",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 2",
+          "default": "1",
+          "description": "Scale normal-driven displacement of the mirror lookup. Reduce it if waves stretch the last visible texel at the frame edge."
+        },
+        {
+          "name": "PlanarStretch",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 2",
+          "default": "1",
+          "description": "Scale stretching of the planar reflection. Keep 1 for the normal response."
+        },
+        {
+          "name": "PlanarReflectionGroup",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 65535",
+          "default": "0",
+          "description": "Integer matching PlanarPlaneGroup on the surface item. Group 0 is valid. The surface must also cover the receiver."
+        },
+        {
           "name": "ReflectionIntensity",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 4",
           "default": "1",
-          "description": "Scales decoded native reflection-probe radiance. Supports two probes, box projection and Unity sky fallback. Does not scale direct-light specular."
+          "description": "Scale the final environment reflection after the tiers have been combined. This is brightness, not a share passed to another source."
         },
         {
           "name": "ProbeBoxProjection",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Enables each native probe's parallax box projection when the probe and Unity renderer provide it. Does not turn a sky cubemap into a local probe."
@@ -670,7 +726,7 @@
         {
           "name": "ProbeBlending",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Blends two native probes using Unity's receiver weights, in decoded linear radiance. Renderer must allow BlendProbes or BlendProbesAndSkybox. Off uses probe 0 only."
@@ -686,7 +742,7 @@
         {
           "name": "SpecularOcclusionStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Approximate view/roughness-aware visibility from ambient occlusion, for probe specular only. 0 preserves unoccluded reflections; white AO is neutral. Not ray-traced occlusion."
@@ -694,7 +750,7 @@
         {
           "name": "SpecularHorizonStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Fades probe reflections directed below the geometric surface by a perturbed normal. Does not multiply direct lights or emission; 0 disables this fade."
@@ -782,7 +838,7 @@
         {
           "name": "ReflectionColorMode",
           "type": "Float",
-          "category": "Input Contract",
+          "category": "Reflections",
           "range": "0, 2",
           "default": "0",
           "description": "After KKS Linear HDR decoding: 0=linear KKS radiance, 1=explicit sRGB radiance, 2=already linear radiance. RGBM exponent decoding is independent of the Gamma authoring project. No companion plugin is required for native probes."
@@ -802,6 +858,54 @@
           "range": "0, 14",
           "default": "0",
           "description": "0=shaded, 1=linear albedo, 2=world normal, 3=AO/effective roughness/metallic, 4=coverage, 5=main attenuation, 6=fallback lights, 7=blended SH, 8=probe radiance, 9=specular visibility, 10=AA roughness, 11=custom SH blend, 12=world anisotropy tangent, 13=alphaT/alphaB/effective anisotropy, 14=DFG A/B/missing average. Add passes output zero in debug views."
+        },
+        {
+          "name": "ReflectionsEnabled",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Enable environment specular on this material. Off rejects planar, SSR, local probes and sky, not direct lights. Non-default tier controls require the optional reflections provider."
+        },
+        {
+          "name": "ProbeWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of a valid local probe on the remaining coverage. A dark probe is still valid. Unused coverage continues to sky."
+        },
+        {
+          "name": "SkyWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of the final sky fallback. Zero leaves no environment contribution on the unused share. This does not switch off the scene sky."
+        },
+        {
+          "name": "SSRWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Share of remaining coverage accepted from reliable screen-space hits. Requires the optional provider and a Screen Space Reflection Settings item. Misses continue to probes and sky."
+        },
+        {
+          "name": "SSRBaseWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the screen-space reflection share for the substrate only."
+        },
+        {
+          "name": "SSRCoatWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the screen-space reflection share for the coat only. This does not add a coat."
         }
       ]
     },
@@ -1393,17 +1497,73 @@
           "description": "Scales the blended Unity SH and Tom SH Volume diffuse illumination. Does not create bounced light when no environment data exists."
         },
         {
+          "name": "PlanarReflectionMask",
+          "type": "Texture",
+          "category": "Reflections",
+          "range": "",
+          "default": "",
+          "description": "Shared receiver mask: red gates planar reflection, green gates SSR. White permits both. Black still allows local probes and sky."
+        },
+        {
+          "name": "PlanarReflectionWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "0",
+          "description": "Share accepted from a matching, selected plane. Zero skips it. Remaining coverage passes to SSR, probes and sky. Requires the optional provider and a Planar Reflection Surface."
+        },
+        {
+          "name": "PlanarBaseWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the planar share for the substrate. Does not change coat coverage or roughness."
+        },
+        {
+          "name": "PlanarCoatWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the planar share for the coat. Use a smooth coat over a rough substrate for a wet surface."
+        },
+        {
+          "name": "PlanarNormalDistortion",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 2",
+          "default": "1",
+          "description": "Scale normal-driven displacement of the mirror lookup. Reduce it if waves stretch the last visible texel at the frame edge."
+        },
+        {
+          "name": "PlanarStretch",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 2",
+          "default": "1",
+          "description": "Scale stretching of the planar reflection. Keep 1 for the normal response."
+        },
+        {
+          "name": "PlanarReflectionGroup",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 65535",
+          "default": "0",
+          "description": "Integer matching PlanarPlaneGroup on the surface item. Group 0 is valid. The surface must also cover the receiver."
+        },
+        {
           "name": "ReflectionIntensity",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 4",
           "default": "1",
-          "description": "Scales decoded native reflection-probe radiance. Supports two probes, box projection and Unity sky fallback. Does not scale direct-light specular."
+          "description": "Scale the final environment reflection after the tiers have been combined. This is brightness, not a share passed to another source."
         },
         {
           "name": "ProbeBoxProjection",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Enables each native probe's parallax box projection when the probe and Unity renderer provide it. Does not turn a sky cubemap into a local probe."
@@ -1411,7 +1571,7 @@
         {
           "name": "ProbeBlending",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Blends two native probes using Unity's receiver weights, in decoded linear radiance. Renderer must allow BlendProbes or BlendProbesAndSkybox. Off uses probe 0 only."
@@ -1427,7 +1587,7 @@
         {
           "name": "SpecularOcclusionStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Approximate view/roughness-aware visibility from ambient occlusion, for probe specular only. 0 preserves unoccluded reflections; white AO is neutral. Not ray-traced occlusion."
@@ -1435,7 +1595,7 @@
         {
           "name": "SpecularHorizonStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Fades probe reflections directed below the geometric surface by a perturbed normal. Does not multiply direct lights or emission; 0 disables this fade."
@@ -1539,7 +1699,7 @@
         {
           "name": "ReflectionColorMode",
           "type": "Float",
-          "category": "Input Contract",
+          "category": "Reflections",
           "range": "0, 2",
           "default": "0",
           "description": "After KKS Linear HDR decoding: 0=linear KKS radiance, 1=explicit sRGB radiance, 2=already linear radiance. RGBM exponent decoding is independent of the Gamma authoring project. No companion plugin is required for native probes."
@@ -1559,6 +1719,54 @@
           "range": "0, 14",
           "default": "0",
           "description": "0=shaded, 1=linear albedo, 2=world normal, 3=AO/effective roughness/metallic, 4=coverage, 5=main attenuation, 6=fallback lights, 7=blended SH, 8=probe radiance, 9=specular visibility, 10=AA roughness, 11=custom SH blend, 12=world anisotropy tangent, 13=alphaT/alphaB/effective anisotropy, 14=DFG A/B/missing average. Add passes output zero in debug views."
+        },
+        {
+          "name": "ReflectionsEnabled",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Enable environment specular on this material. Off rejects planar, SSR, local probes and sky, not direct lights. Non-default tier controls require the optional reflections provider."
+        },
+        {
+          "name": "ProbeWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of a valid local probe on the remaining coverage. A dark probe is still valid. Unused coverage continues to sky."
+        },
+        {
+          "name": "SkyWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of the final sky fallback. Zero leaves no environment contribution on the unused share. This does not switch off the scene sky."
+        },
+        {
+          "name": "SSRWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Share of remaining coverage accepted from reliable screen-space hits. Requires the optional provider and a Screen Space Reflection Settings item. Misses continue to probes and sky."
+        },
+        {
+          "name": "SSRBaseWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the screen-space reflection share for the substrate only."
+        },
+        {
+          "name": "SSRCoatWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the screen-space reflection share for the coat only. This does not add a coat."
         }
       ]
     },
@@ -2016,15 +2224,15 @@
         {
           "name": "ReflectionIntensity",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 4",
           "default": "1",
-          "description": "Scales decoded native reflection-probe radiance. Supports two probes, box projection and Unity sky fallback. Does not scale direct-light specular."
+          "description": "Scale the final environment reflection after the tiers have been combined. This is brightness, not a share passed to another source."
         },
         {
           "name": "ProbeBoxProjection",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Enables each native probe's parallax box projection when the probe and Unity renderer provide it. Does not turn a sky cubemap into a local probe."
@@ -2032,7 +2240,7 @@
         {
           "name": "ProbeBlending",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Blends two native probes using Unity's receiver weights, in decoded linear radiance. Renderer must allow BlendProbes or BlendProbesAndSkybox. Off uses probe 0 only."
@@ -2048,7 +2256,7 @@
         {
           "name": "SpecularOcclusionStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Approximate view/roughness-aware visibility from ambient occlusion, for probe specular only. 0 preserves unoccluded reflections; white AO is neutral. Not ray-traced occlusion."
@@ -2056,7 +2264,7 @@
         {
           "name": "SpecularHorizonStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Fades probe reflections directed below the geometric surface by a perturbed normal. Does not multiply direct lights or emission; 0 disables this fade."
@@ -2200,7 +2408,7 @@
         {
           "name": "ReflectionColorMode",
           "type": "Float",
-          "category": "Input Contract",
+          "category": "Reflections",
           "range": "0, 2",
           "default": "0",
           "description": "After KKS Linear HDR decoding: 0=linear KKS radiance, 1=explicit sRGB radiance, 2=already linear radiance. RGBM exponent decoding is independent of the Gamma authoring project. No companion plugin is required for native probes."
@@ -2220,6 +2428,30 @@
           "range": "0, 14",
           "default": "0",
           "description": "0=shaded, 1=linear albedo, 2=world normal, 3=AO/effective roughness/metallic, 4=coverage, 5=main attenuation, 6=fallback lights, 7=blended SH, 8=probe radiance, 9=specular visibility, 10=AA roughness, 11=custom SH blend, 12=world anisotropy tangent, 13=alphaT/alphaB/effective anisotropy, 14=DFG A/B/missing average. Add passes output zero in debug views."
+        },
+        {
+          "name": "ReflectionsEnabled",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Enable environment specular on this material. Off rejects planar, SSR, local probes and sky, not direct lights. Non-default tier controls require the optional reflections provider."
+        },
+        {
+          "name": "ProbeWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of a valid local probe on the remaining coverage. A dark probe is still valid. Unused coverage continues to sky."
+        },
+        {
+          "name": "SkyWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of the final sky fallback. Zero leaves no environment contribution on the unused share. This does not switch off the scene sky."
         }
       ]
     },
@@ -2677,15 +2909,15 @@
         {
           "name": "ReflectionIntensity",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 4",
           "default": "1",
-          "description": "Scales decoded native reflection-probe radiance. Supports two probes, box projection and Unity sky fallback. Does not scale direct-light specular."
+          "description": "Scale the final environment reflection after the tiers have been combined. This is brightness, not a share passed to another source."
         },
         {
           "name": "ProbeBoxProjection",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Enables each native probe's parallax box projection when the probe and Unity renderer provide it. Does not turn a sky cubemap into a local probe."
@@ -2693,7 +2925,7 @@
         {
           "name": "ProbeBlending",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Blends two native probes using Unity's receiver weights, in decoded linear radiance. Renderer must allow BlendProbes or BlendProbesAndSkybox. Off uses probe 0 only."
@@ -2709,7 +2941,7 @@
         {
           "name": "SpecularOcclusionStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Approximate view/roughness-aware visibility from ambient occlusion, for probe specular only. 0 preserves unoccluded reflections; white AO is neutral. Not ray-traced occlusion."
@@ -2717,7 +2949,7 @@
         {
           "name": "SpecularHorizonStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Fades probe reflections directed below the geometric surface by a perturbed normal. Does not multiply direct lights or emission; 0 disables this fade."
@@ -2853,7 +3085,7 @@
         {
           "name": "ReflectionColorMode",
           "type": "Float",
-          "category": "Input Contract",
+          "category": "Reflections",
           "range": "0, 2",
           "default": "0",
           "description": "After KKS Linear HDR decoding: 0=linear KKS radiance, 1=explicit sRGB radiance, 2=already linear radiance. RGBM exponent decoding is independent of the Gamma authoring project. No companion plugin is required for native probes."
@@ -2873,6 +3105,30 @@
           "range": "0, 14",
           "default": "0",
           "description": "0=shaded, 1=linear albedo, 2=world normal, 3=AO/effective roughness/metallic, 4=coverage, 5=main attenuation, 6=fallback lights, 7=blended SH, 8=probe radiance, 9=specular visibility, 10=AA roughness, 11=custom SH blend, 12=world anisotropy tangent, 13=alphaT/alphaB/effective anisotropy, 14=DFG A/B/missing average. Add passes output zero in debug views."
+        },
+        {
+          "name": "ReflectionsEnabled",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Enable environment specular on this material. Off rejects planar, SSR, local probes and sky, not direct lights. Non-default tier controls require the optional reflections provider."
+        },
+        {
+          "name": "ProbeWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of a valid local probe on the remaining coverage. A dark probe is still valid. Unused coverage continues to sky."
+        },
+        {
+          "name": "SkyWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of the final sky fallback. Zero leaves no environment contribution on the unused share. This does not switch off the scene sky."
         }
       ]
     },
@@ -3162,15 +3418,15 @@
         {
           "name": "ReflectionIntensity",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 4",
           "default": "1",
-          "description": "Scales decoded native reflection-probe radiance. Supports two probes, box projection and Unity sky fallback. Does not scale direct-light specular."
+          "description": "Scale the final environment reflection after the tiers have been combined. This is brightness, not a share passed to another source."
         },
         {
           "name": "ProbeBoxProjection",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Enables each native probe's parallax box projection when the probe and Unity renderer provide it. Does not turn a sky cubemap into a local probe."
@@ -3178,7 +3434,7 @@
         {
           "name": "ProbeBlending",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Blends two native probes using Unity's receiver weights, in decoded linear radiance. Renderer must allow BlendProbes or BlendProbesAndSkybox. Off uses probe 0 only."
@@ -3186,7 +3442,7 @@
         {
           "name": "SpecularOcclusionStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Approximate view/roughness-aware visibility from ambient occlusion, for probe specular only. 0 preserves unoccluded reflections; white AO is neutral. Not ray-traced occlusion."
@@ -3194,7 +3450,7 @@
         {
           "name": "SpecularHorizonStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Fades probe reflections directed below the geometric surface by a perturbed normal. Does not multiply direct lights or emission; 0 disables this fade."
@@ -3306,7 +3562,7 @@
         {
           "name": "ReflectionColorMode",
           "type": "Float",
-          "category": "Input Contract",
+          "category": "Reflections",
           "range": "0, 2",
           "default": "0",
           "description": "After KKS Linear HDR decoding: 0=linear KKS radiance, 1=explicit sRGB radiance, 2=already linear radiance. RGBM exponent decoding is independent of the Gamma authoring project. No companion plugin is required for native probes."
@@ -3318,6 +3574,30 @@
           "range": "0, 5",
           "default": "0",
           "description": "0 beauty; 1 slab reflection budget; 2 RGB transmission budget; 3 valid screen-refraction weight; 4 shading normal; 5 native light attenuation. Debug outputs replace the background under coverage; Add is suppressed."
+        },
+        {
+          "name": "ReflectionsEnabled",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Enable environment specular on this material. Off rejects planar, SSR, local probes and sky, not direct lights. Non-default tier controls require the optional reflections provider."
+        },
+        {
+          "name": "ProbeWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of a valid local probe on the remaining coverage. A dark probe is still valid. Unused coverage continues to sky."
+        },
+        {
+          "name": "SkyWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of the final sky fallback. Zero leaves no environment contribution on the unused share. This does not switch off the scene sky."
         }
       ]
     },
@@ -3885,17 +4165,73 @@
           "description": "Scales the blended Unity SH and Tom SH Volume diffuse illumination. Does not create bounced light when no environment data exists."
         },
         {
+          "name": "PlanarReflectionMask",
+          "type": "Texture",
+          "category": "Reflections",
+          "range": "",
+          "default": "",
+          "description": "Shared receiver mask: red gates planar reflection, green gates SSR. White permits both. Black still allows local probes and sky."
+        },
+        {
+          "name": "PlanarReflectionWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "0",
+          "description": "Share accepted from a matching, selected plane. Zero skips it. Remaining coverage passes to SSR, probes and sky. Requires the optional provider and a Planar Reflection Surface."
+        },
+        {
+          "name": "PlanarBaseWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the planar share for the substrate. Does not change coat coverage or roughness."
+        },
+        {
+          "name": "PlanarCoatWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the planar share for the coat. Use a smooth coat over a rough substrate for a wet surface."
+        },
+        {
+          "name": "PlanarNormalDistortion",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 2",
+          "default": "1",
+          "description": "Scale normal-driven displacement of the mirror lookup. Reduce it if waves stretch the last visible texel at the frame edge."
+        },
+        {
+          "name": "PlanarStretch",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 2",
+          "default": "1",
+          "description": "Scale stretching of the planar reflection. Keep 1 for the normal response."
+        },
+        {
+          "name": "PlanarReflectionGroup",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 65535",
+          "default": "0",
+          "description": "Integer matching PlanarPlaneGroup on the surface item. Group 0 is valid. The surface must also cover the receiver."
+        },
+        {
           "name": "ReflectionIntensity",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 4",
           "default": "1",
-          "description": "Scales decoded native reflection-probe radiance. Supports two probes, box projection and Unity sky fallback. Does not scale direct-light specular."
+          "description": "Scale the final environment reflection after the tiers have been combined. This is brightness, not a share passed to another source."
         },
         {
           "name": "ProbeBoxProjection",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Enables each native probe's parallax box projection when the probe and Unity renderer provide it. Does not turn a sky cubemap into a local probe."
@@ -3903,7 +4239,7 @@
         {
           "name": "ProbeBlending",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Blends two native probes using Unity's receiver weights, in decoded linear radiance. Renderer must allow BlendProbes or BlendProbesAndSkybox. Off uses probe 0 only."
@@ -3919,7 +4255,7 @@
         {
           "name": "SpecularOcclusionStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Approximate view/roughness-aware visibility from ambient occlusion, for probe specular only. 0 preserves unoccluded reflections; white AO is neutral. Not ray-traced occlusion."
@@ -3927,7 +4263,7 @@
         {
           "name": "SpecularHorizonStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Fades probe reflections directed below the geometric surface by a perturbed normal. Does not multiply direct lights or emission; 0 disables this fade."
@@ -4015,7 +4351,7 @@
         {
           "name": "ReflectionColorMode",
           "type": "Float",
-          "category": "Input Contract",
+          "category": "Reflections",
           "range": "0, 2",
           "default": "0",
           "description": "After KKS Linear HDR decoding: 0=linear KKS radiance, 1=explicit sRGB radiance, 2=already linear radiance. RGBM exponent decoding is independent of the Gamma authoring project. No companion plugin is required for native probes."
@@ -4035,6 +4371,54 @@
           "range": "0, 14",
           "default": "0",
           "description": "0=shaded, 1=linear albedo, 2=world normal, 3=AO/effective roughness/metallic, 4=coverage, 5=main attenuation, 6=fallback lights, 7=blended SH, 8=probe radiance, 9=specular visibility, 10=AA roughness, 11=custom SH blend, 12=world anisotropy tangent, 13=alphaT/alphaB/effective anisotropy, 14=DFG A/B/missing average. Add passes output zero in debug views."
+        },
+        {
+          "name": "ReflectionsEnabled",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Enable environment specular on this material. Off rejects planar, SSR, local probes and sky, not direct lights. Non-default tier controls require the optional reflections provider."
+        },
+        {
+          "name": "ProbeWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of a valid local probe on the remaining coverage. A dark probe is still valid. Unused coverage continues to sky."
+        },
+        {
+          "name": "SkyWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of the final sky fallback. Zero leaves no environment contribution on the unused share. This does not switch off the scene sky."
+        },
+        {
+          "name": "SSRWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Share of remaining coverage accepted from reliable screen-space hits. Requires the optional provider and a Screen Space Reflection Settings item. Misses continue to probes and sky."
+        },
+        {
+          "name": "SSRBaseWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the screen-space reflection share for the substrate only."
+        },
+        {
+          "name": "SSRCoatWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the screen-space reflection share for the coat only. This does not add a coat."
         }
       ]
     },
@@ -4610,17 +4994,73 @@
           "description": "Scales the blended Unity SH and Tom SH Volume diffuse illumination. Does not create bounced light when no environment data exists."
         },
         {
+          "name": "PlanarReflectionMask",
+          "type": "Texture",
+          "category": "Reflections",
+          "range": "",
+          "default": "",
+          "description": "Shared receiver mask: red gates planar reflection, green gates SSR. White permits both. Black still allows local probes and sky."
+        },
+        {
+          "name": "PlanarReflectionWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "0",
+          "description": "Share accepted from a matching, selected plane. Zero skips it. Remaining coverage passes to SSR, probes and sky. Requires the optional provider and a Planar Reflection Surface."
+        },
+        {
+          "name": "PlanarBaseWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the planar share for the substrate. Does not change coat coverage or roughness."
+        },
+        {
+          "name": "PlanarCoatWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the planar share for the coat. Use a smooth coat over a rough substrate for a wet surface."
+        },
+        {
+          "name": "PlanarNormalDistortion",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 2",
+          "default": "1",
+          "description": "Scale normal-driven displacement of the mirror lookup. Reduce it if waves stretch the last visible texel at the frame edge."
+        },
+        {
+          "name": "PlanarStretch",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 2",
+          "default": "1",
+          "description": "Scale stretching of the planar reflection. Keep 1 for the normal response."
+        },
+        {
+          "name": "PlanarReflectionGroup",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 65535",
+          "default": "0",
+          "description": "Integer matching PlanarPlaneGroup on the surface item. Group 0 is valid. The surface must also cover the receiver."
+        },
+        {
           "name": "ReflectionIntensity",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 4",
           "default": "1",
-          "description": "Scales decoded native reflection-probe radiance. Supports two probes, box projection and Unity sky fallback. Does not scale direct-light specular."
+          "description": "Scale the final environment reflection after the tiers have been combined. This is brightness, not a share passed to another source."
         },
         {
           "name": "ProbeBoxProjection",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Enables each native probe's parallax box projection when the probe and Unity renderer provide it. Does not turn a sky cubemap into a local probe."
@@ -4628,7 +5068,7 @@
         {
           "name": "ProbeBlending",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Blends two native probes using Unity's receiver weights, in decoded linear radiance. Renderer must allow BlendProbes or BlendProbesAndSkybox. Off uses probe 0 only."
@@ -4644,7 +5084,7 @@
         {
           "name": "SpecularOcclusionStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Approximate view/roughness-aware visibility from ambient occlusion, for probe specular only. 0 preserves unoccluded reflections; white AO is neutral. Not ray-traced occlusion."
@@ -4652,7 +5092,7 @@
         {
           "name": "SpecularHorizonStrength",
           "type": "Float",
-          "category": "Environment",
+          "category": "Reflections",
           "range": "0, 1",
           "default": "1",
           "description": "Fades probe reflections directed below the geometric surface by a perturbed normal. Does not multiply direct lights or emission; 0 disables this fade."
@@ -4756,7 +5196,7 @@
         {
           "name": "ReflectionColorMode",
           "type": "Float",
-          "category": "Input Contract",
+          "category": "Reflections",
           "range": "0, 2",
           "default": "0",
           "description": "After KKS Linear HDR decoding: 0=linear KKS radiance, 1=explicit sRGB radiance, 2=already linear radiance. RGBM exponent decoding is independent of the Gamma authoring project. No companion plugin is required for native probes."
@@ -4776,6 +5216,54 @@
           "range": "0, 14",
           "default": "0",
           "description": "0=shaded, 1=linear albedo, 2=world normal, 3=AO/effective roughness/metallic, 4=coverage, 5=main attenuation, 6=fallback lights, 7=blended SH, 8=probe radiance, 9=specular visibility, 10=AA roughness, 11=custom SH blend, 12=world anisotropy tangent, 13=alphaT/alphaB/effective anisotropy, 14=DFG A/B/missing average. Add passes output zero in debug views."
+        },
+        {
+          "name": "ReflectionsEnabled",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Enable environment specular on this material. Off rejects planar, SSR, local probes and sky, not direct lights. Non-default tier controls require the optional reflections provider."
+        },
+        {
+          "name": "ProbeWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of a valid local probe on the remaining coverage. A dark probe is still valid. Unused coverage continues to sky."
+        },
+        {
+          "name": "SkyWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Accept this fraction of the final sky fallback. Zero leaves no environment contribution on the unused share. This does not switch off the scene sky."
+        },
+        {
+          "name": "SSRWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Share of remaining coverage accepted from reliable screen-space hits. Requires the optional provider and a Screen Space Reflection Settings item. Misses continue to probes and sky."
+        },
+        {
+          "name": "SSRBaseWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the screen-space reflection share for the substrate only."
+        },
+        {
+          "name": "SSRCoatWeight",
+          "type": "Float",
+          "category": "Reflections",
+          "range": "0, 1",
+          "default": "1",
+          "description": "Multiply the screen-space reflection share for the coat only. This does not add a coat."
         }
       ]
     }
