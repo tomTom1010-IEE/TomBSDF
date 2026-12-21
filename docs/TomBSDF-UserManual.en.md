@@ -127,7 +127,13 @@ and explicitly initialize new coverage / optical inputs.
 
 In the [Infrastructure comparison](https://github.com/tomTom1010-IEE/TomRenderInfrastructure#rainline-comparison), the original 0.1.1 base and the optional provider use the **same** TomBSDF 0.2.1 materials and Lighting Probes 0.2.6 assets. At street level, compare the red ring, display case and illuminated sign on the road. SSR restores the visible portions; adding the plane completes more of the ring. The rainy view is illustrative. Use the rain-hidden, same-build switch comparison to judge reflection coverage.
 
-The road uses roughness 0.65, base normal strength 0.85, coat coverage 1 with the existing film maps, coat normal strength 0.02 and reflection intensity 1.7. Both probe types already used capture preset 1. The new-item preset change was **not** the cause of the wet-road improvement.
+**Keep the asphalt visible.** The [material comparison](https://github.com/tomTom1010-IEE/TomRenderInfrastructure#rainline-comparison) holds the reflection system fixed. The original continuous film had at least 68% coverage even outside the puddles. In the retuned example, keep `Roughness` at 0.65, base and detail normal strengths at 0.85 and 0.08, and `ReflectionIntensity` at 1.7. Change the water layer:
+
+- Set `CoatWeight` to 1. Use about 0.22 on the `CoatMask` outside puddles and 0.95 inside.
+- Align `CoatRoughnessMap` to that mask. Use about 0.26 outside and 0.03 inside with `CoatRoughness` at 0.85. Wettest areas should be the smoothest.
+- Keep `CoatIOR` at 1.333, use a separate ripple normal, raise `CoatNormalScale` from 0.02 to 0.05 and keep `CoatNormalBaseBlend` at 0. The ripple highlights are part of the material, independent of the falling rain particles.
+
+Both sides of the version comparison use this retuned road and capture preset 1 for the probes and SH volume. These are scene settings, not new material defaults.
 
 ### Reading the Reflections category
 
