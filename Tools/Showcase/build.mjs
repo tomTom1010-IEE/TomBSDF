@@ -3,9 +3,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 const { marked } = await import(process.env.MARKED_MODULE || 'marked');
-const sharp = (await import(process.env.SHARP_MODULE || 'sharp')).default;
 const [rootArgument, ...reports] = process.argv.slice(2);
-if (!rootArgument || reports.length !== 3) throw new Error('Usage: node build.mjs REPOSITORY FOUNDATION_REPORT SURFACE_REPORT SCENE_REPORT');
+const docsOnly = reports.length === 1 && reports[0] === '--docs-only';
+if (!rootArgument || (!docsOnly && reports.length !== 3)) throw new Error('Usage: node build.mjs REPOSITORY (--docs-only | FOUNDATION_REPORT SURFACE_REPORT SCENE_REPORT)');
 const root = path.resolve(rootArgument);
 const docs = path.join(root, 'docs');
 const modulePath = path.join(root, 'Assets/Mods/TomShadersBSDF');
@@ -32,56 +32,69 @@ const groups = [
 ];
 
 await fs.mkdir(docs, { recursive: true });
-const images = [];
-const batches = [];
-for (const directory of reports) {
-  const report = JSON.parse(await fs.readFile(path.join(directory, 'showcase.json'), 'utf8'));
-  if (report.status !== 'passed' || report.bundleSHA256 !== expectedBundle) throw new Error(`Unaccepted source report: ${directory}`);
-  batches.push({ batch: report.batch, unity: report.unity, gpu: report.gpu, sourceReport: path.basename(directory) });
-  for (const image of report.images) {
-    if (!/^\d{3}-\d{2}\.png$/.test(image.file) || image.width !== 768 || image.height !== 768) throw new Error('Unexpected image contract');
-    const bytes = await fs.readFile(path.join(directory, image.file));
-    const metadata = await sharp(bytes).metadata();
-    if (metadata.width !== 768 || metadata.height !== 768 || !(image.mean > 0)) throw new Error(`Invalid capture: ${image.file}`);
-    await fs.writeFile(path.join(docs, image.file), bytes);
-    images.push({ ...image, sha256: sha(bytes) });
+async function loadShowcase() {
+  if (docsOnly) {
+    const data = JSON.parse(await fs.readFile(path.join(docs, 'showcase-data.json'), 'utf8'));
+    if (data.bundleSHA256 !== expectedBundle || data.images.length !== 52) throw new Error('Unexpected showcase provenance');
+    return data;
   }
-}
-images.sort((a, b) => a.number - b.number);
-if (images.length !== 52 || images.some((image, index) => image.number !== index + 1)) throw new Error('Expected 52 unique ordered images');
-for (let i = 1; i <= 13; i++) if (images.filter(image => image.group === i).length !== 4) throw new Error('Incomplete comparison group');
-await write('docs/showcase-data.json', JSON.stringify({
-  schemaVersion: 1, version: '0.2.0 RC1', bundleSHA256: expectedBundle,
-  display: 'Shared Reinhard x/(1+x), then sRGB; no per-image exposure, generated artwork or retouching.',
-  scope: 'Actual packaged RC1 shaders, isolated Editor GPU illustrations. Not in-game screenshots or a new performance certification.',
-  batches, groups: groups.map(([id, title, description]) => ({ id, title, description })), images
-}, null, 2) + '\n');
+  const sharp = (await import(process.env.SHARP_MODULE || 'sharp')).default;
+  const images = [];
+  const batches = [];
+  for (const directory of reports) {
+    const report = JSON.parse(await fs.readFile(path.join(directory, 'showcase.json'), 'utf8'));
+    if (report.status !== 'passed' || report.bundleSHA256 !== expectedBundle) throw new Error(`Unaccepted source report: ${directory}`);
+    batches.push({ batch: report.batch, unity: report.unity, gpu: report.gpu, sourceReport: path.basename(directory) });
+    for (const image of report.images) {
+      if (!/^\d{3}-\d{2}\.png$/.test(image.file) || image.width !== 768 || image.height !== 768) throw new Error('Unexpected image contract');
+      const bytes = await fs.readFile(path.join(directory, image.file));
+      const metadata = await sharp(bytes).metadata();
+      if (metadata.width !== 768 || metadata.height !== 768 || !(image.mean > 0)) throw new Error(`Invalid capture: ${image.file}`);
+      await fs.writeFile(path.join(docs, image.file), bytes);
+      images.push({ ...image, sha256: sha(bytes) });
+    }
+  }
+  images.sort((a, b) => a.number - b.number);
+  if (images.length !== 52 || images.some((image, index) => image.number !== index + 1)) throw new Error('Expected 52 unique ordered images');
+  for (let i = 1; i <= 13; i++) if (images.filter(image => image.group === i).length !== 4) throw new Error('Incomplete comparison group');
+  await write('docs/showcase-data.json', JSON.stringify({
+    schemaVersion: 1, version: '0.2.0 RC1', bundleSHA256: expectedBundle,
+    display: 'Shared Reinhard x/(1+x), then sRGB; no per-image exposure, generated artwork or retouching.',
+    scope: 'Actual packaged RC1 shaders, isolated Editor GPU illustrations. Not in-game screenshots or a new performance certification.',
+    batches, groups: groups.map(([id, title, description]) => ({ id, title, description })), images
+  }, null, 2) + '\n');
 
-const font = 'Segoe UI, sans-serif';
-const textSvg = (width, height, content) => Buffer.from(`<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg"><style>text{font-family:${font};letter-spacing:0}</style>${content}</svg>`);
-for (let index = 0; index < groups.length; index++) {
-  const entries = images.filter(image => image.group === index + 1);
-  const layers = [];
-  for (let col = 0; col < 4; col++) {
-    layers.push({ input: await sharp(path.join(docs, entries[col].file)).resize(488, 488, { fit: 'contain' }).png().toBuffer(), left: col * 512 + 12, top: 12 });
-    layers.push({ input: textSvg(488, 78, `<text x="0" y="28" fill="#e8ebea" font-size="20">${escape(entries[col].title)}</text><text x="0" y="56" fill="#aab6ae" font-size="16">${escape(entries[col].shader)}</text>`), left: col * 512 + 12, top: 502 });
+  const font = 'Segoe UI, sans-serif';
+  const textSvg = (width, height, content) => Buffer.from(`<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg"><style>text{font-family:${font};letter-spacing:0}</style>${content}</svg>`);
+  for (let index = 0; index < groups.length; index++) {
+    const entries = images.filter(image => image.group === index + 1);
+    const layers = [];
+    for (let col = 0; col < 4; col++) {
+      layers.push({ input: await sharp(path.join(docs, entries[col].file)).resize(488, 488, { fit: 'contain' }).png().toBuffer(), left: col * 512 + 12, top: 12 });
+      layers.push({ input: textSvg(488, 78, `<text x="0" y="28" fill="#e8ebea" font-size="20">${escape(entries[col].title)}</text><text x="0" y="56" fill="#aab6ae" font-size="16">${escape(entries[col].shader)}</text>`), left: col * 512 + 12, top: 502 });
+    }
+    await sharp({ create: { width: 2048, height: 586, channels: 3, background: '#101312' } }).composite(layers).png().toFile(path.join(docs, `${groups[index][0]}-board.png`));
   }
-  await sharp({ create: { width: 2048, height: 586, channels: 3, background: '#101312' } }).composite(layers).png().toFile(path.join(docs, `${groups[index][0]}-board.png`));
+  const overviewNumbers = [1, 2, 3, 4, 17, 19, 22, 24, 29, 32, 38, 40, 42, 43, 46, 48];
+  const overviewLayers = [];
+  for (let i = 0; i < overviewNumbers.length; i++) {
+    const image = images[overviewNumbers[i] - 1];
+    overviewLayers.push({ input: await sharp(path.join(docs, image.file)).resize(360, 360, { fit: 'contain' }).png().toBuffer(), left: (i % 4) * 384 + 12, top: Math.floor(i / 4) * 416 + 12 });
+    overviewLayers.push({ input: textSvg(360, 42, `<text x="0" y="25" fill="#e8ebea" font-size="15">${escape(image.title)}</text>`), left: (i % 4) * 384 + 12, top: Math.floor(i / 4) * 416 + 375 });
+  }
+  await sharp({ create: { width: 1536, height: 1664, channels: 3, background: '#101312' } }).composite(overviewLayers).png().toFile(path.join(docs, 'Overview.png'));
+  return { images, batches };
 }
-const overviewNumbers = [1, 2, 3, 4, 17, 19, 22, 24, 29, 32, 38, 40, 42, 43, 46, 48];
-const overviewLayers = [];
-for (let i = 0; i < overviewNumbers.length; i++) {
-  const image = images[overviewNumbers[i] - 1];
-  overviewLayers.push({ input: await sharp(path.join(docs, image.file)).resize(360, 360, { fit: 'contain' }).png().toBuffer(), left: (i % 4) * 384 + 12, top: Math.floor(i / 4) * 416 + 12 });
-  overviewLayers.push({ input: textSvg(360, 42, `<text x="0" y="25" fill="#e8ebea" font-size="15">${escape(image.title)}</text>`), left: (i % 4) * 384 + 12, top: Math.floor(i / 4) * 416 + 375 });
-}
-await sharp({ create: { width: 1536, height: 1664, channels: 3, background: '#101312' } }).composite(overviewLayers).png().toFile(path.join(docs, 'Overview.png'));
+const { images, batches } = await loadShowcase();
+const parameters = JSON.parse(await fs.readFile(path.join(docs, 'parameter-data.json'), 'utf8'));
+const count = parameters.shaders.reduce((n, item) => n + item.properties.length, 0);
+if (parameters.shaders.length !== 8 || count !== 653) throw new Error('Parameter contract changed; review reference scope before publishing');
 
 function document(title, body, file, { script = '', description = 'TomBSDF physically based materials for Koikatsu Sunshine.' } = {}) {
-  return `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="color-scheme" content="dark light"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:image" content="${site}Overview.png"><meta property="og:type" content="website"><link rel="canonical" href="${site}${file}"><link rel="stylesheet" href="style.css"></head><body><a class="skip-link" href="#content">Skip to content</a>${body}<footer><p>TomBSDF 0.2.0 RC1 · Unity 2019.4.9f1 · Built-in Forward · D3D11</p><p>Actual packaged-shader Editor renders; fixed display transform. Not an in-game GPU benchmark. <a href="${github}">Source</a> · <a href="CaptureNotes.html">Capture notes</a> · <a href="${github}/blob/main/LICENSE">License</a></p></footer>${script ? `<script src="${script}" defer></script>` : ''}</body></html>\n`;
+  return `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="color-scheme" content="dark light"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:image" content="${site}Overview.png"><meta property="og:type" content="website"><link rel="canonical" href="${site}${file}"><link rel="stylesheet" href="style.css"></head><body><a class="skip-link" href="#content">Skip to content</a>${body}<footer><p>TomBSDF ${escape(parameters.version)} · Unity 2019.4.9f1 · Built-in Forward · D3D11</p><p>The RC1 gallery shows packaged-shader Editor renders; fixed display transform. Not an in-game GPU benchmark. <a href="${github}">Source</a> · <a href="CaptureNotes.html">Capture notes</a> · <a href="${github}/blob/main/LICENSE">License</a></p></footer>${script ? `<script src="${script}" defer></script>` : ''}</body></html>\n`;
 }
-const nav = `<nav aria-label="Main"><a href="index.html">Sphere showcase</a><a href="UserManual.html">User manual</a><a href="Reference.html">Parameter reference</a><a href="Overview.png">Overview</a><a href="${github}">GitHub</a></nav>`;
-let gallery = `<header><h1>TomBSDF Sphere Showcase</h1><p>Physically based hard-surface shaders for Koikatsu Sunshine. 52 actual Unity GPU renders in 13 comparisons, using one shared UV sphere and fixed exposure.</p>${nav}<p class="scope">Actual packaged RC1 shaders. Checker backgrounds and shadow-only blockers isolate each feature. Editor illustrations, not in-game benchmarks or forced presets.</p><details class="comparison-nav"><summary>Comparison index</summary><nav aria-label="Comparisons">${groups.map(([id, title]) => `<a href="#${id}">${escape(title)}</a>`).join('')}</nav></details></header><main id="content">`;
+const nav = `<nav aria-label="Main"><a href="index.html">Sphere showcase</a><a href="UserManual.html">User manual</a><a href="Reference.html">Parameter reference</a><a href="Reference.html#reflections">Reflections</a><a href="Overview.png">Overview</a><a href="${github}">GitHub</a></nav>`;
+let gallery = `<header><h1>TomBSDF Sphere Showcase</h1><p>Physically based hard-surface shaders for Koikatsu Sunshine. 52 actual Unity GPU renders in 13 comparisons, using one shared UV sphere and fixed exposure.</p>${nav}<p class="scope">Actual packaged RC1 shaders. Checker backgrounds and shadow-only blockers isolate each feature. Editor illustrations, not in-game benchmarks or forced presets.</p><details class="comparison-nav"><summary>Comparison index</summary><nav aria-label="Comparisons">${groups.map(([id, title]) => `<a href="#${id}">${escape(title)}</a>`).join('')}</nav></details></header><main id="content"><section id="infrastructure-install"><h2>Current KKS setup</h2><p>Install <a href="https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.1.1">Infrastructure 0.1.1</a> before <a href="${github}/releases/tag/v0.2.1">TomBSDF 0.2.1</a>. The <a href="UserManual.html#reflections-in-studio">reflection guide</a> separates built-in probe support from the optional planar and SSR provider.</p></section>`;
 for (let index = 0; index < groups.length; index++) {
   const [id, title, description] = groups[index];
   gallery += `<section id="${id}"><h2>${escape(title)}</h2><p class="scope">${escape(description)}</p><div class="grid">`;
@@ -95,13 +108,17 @@ const galleryHtml = document('TomBSDF Sphere Showcase', gallery, '', { descripti
 await write('docs/index.html', galleryHtml);
 await write('docs/Gallery.html', galleryHtml.replace(`href="${site}"`, `href="${site}Gallery.html"`));
 
-const chapters = ['Installation.md', 'Material-Guide.md', 'HardSurface-Release.md', 'KKS-ME-Acceptance.md', 'Troubleshooting.md', 'Build-Guide.md', 'Release-Status.md'];
+const chapters = ['Installation.md', 'Reflections.md', 'Material-Guide.md', 'HardSurface-Release.md', 'KKS-ME-Acceptance.md', 'Troubleshooting.md', 'Build-Guide.md', 'Release-Status.md'];
 const chapterContent = [];
 for (const chapter of chapters) {
-  const content = await fs.readFile(path.join(modulePath, 'Documents', chapter), 'utf8');
+  const source = chapter === 'Reflections.md' ? path.join(root, 'Tools/Showcase', chapter) : path.join(modulePath, 'Documents', chapter);
+  let content = (await fs.readFile(source, 'utf8')).replace(/\r\n/g, '\n');
+  if (chapter === 'KKS-ME-Acceptance.md' || chapter === 'Release-Status.md') {
+    content = content.replace(/^(# .+)$/m, '$1\n\n> Historical qualification. The RC1 scope below describes the original shader release, not the optional reflection provider.');
+  }
   chapterContent.push(content.replace(/^(#{1,5}) /gm, '$1# '));
 }
-const manual = `# TomBSDF User Manual\n\nFor **0.2.0 RC1**, KKS, Unity 2019.4.9f1 runtime, Built-in Forward / D3D11. Install [TomRenderInfrastructure KKS 0.1.0](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.1.0) first; shader packs no longer embed helper DLLs or Probe resources. Core shading retains its no-service fallback. Property names follow ME without a leading underscore.\n\nThe maintainer reported KKS / ME acceptance passed on 2026-10-25. Showcase illustrations are separate Editor renders, not player frame-time measurements.\n\n${chapterContent.join('\n\n')}\n`;
+const manual = `# TomBSDF User Manual\n\nFor **TomBSDF ${parameters.version}**, KKS, Unity 2019.4.9f1 runtime, Built-in Forward / D3D11. Install [TomRenderInfrastructure KKS 0.1.1](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.1.1) first; shader packs no longer embed helper DLLs or Probe resources. Core shading retains its no-service fallback. Property names follow ME without a leading underscore.\n\nSee [Reflections in Studio](#reflections-in-studio) for scene items and the four reflection tiers. Showcase illustrations are separate Editor renders, not player frame-time measurements.\n\n${chapterContent.join('\n\n')}\n`;
 await write('docs/TomBSDF-UserManual.en.md', manual.replace(/\]\(([^#:()]+\.(?:md|json))(#[^)]*)?\)/g, (_match, target, fragment = '') => `](${github}/blob/main/Assets/Mods/TomShadersBSDF/Documents/${target}${fragment})`).trimEnd() + '\n');
 const slugs = new Map();
 const slug = text => String(text).replace(/<[^>]*>/g, '').replace(/[^a-z0-9\s-]/gi, '').trim().toLowerCase().replace(/\s+/g, '-');
@@ -128,9 +145,7 @@ function rewriteLinks(html) {
 const toc = `<nav aria-label="Manual chapters"><ul class="toc">${chapters.map((chapter, index) => `<li><a href="#${chapterAnchors[chapter]}">${escape(chapterContent[index].split('\n')[0].replace(/^#+\s*/, ''))}</a></li>`).join('')}</ul></nav>`;
 await write('docs/UserManual.html', document('TomBSDF User Manual', `<header>${nav}</header><main id="content"><article>${toc}${rewriteLinks(renderMarkdown(manual))}</article></main>`, 'UserManual.html'));
 
-const parameters = JSON.parse(await fs.readFile(path.join(docs, 'parameter-data.json'), 'utf8'));
-if (parameters.shaders.length !== 8 || parameters.shaders.reduce((n, item) => n + item.properties.length, 0) !== 592) throw new Error('Parameter contract changed; review reference scope before publishing');
-let reference = `<header><h1>TomBSDF Parameter Reference</h1><p>ME names, categories and declared ranges from the shipped manifest, with the matching per-shader tooltip text. Defaults not declared in the manifest remain shader defaults.</p>${nav}</header><main id="content"><div class="reference-tools"><label class="search">Search parameters<input id="parameter-search" type="search" placeholder="Name, category or description" autocomplete="off"></label><label>Shader<select id="shader-filter"><option value="">All modern shaders and rectangle control</option>${parameters.shaders.map(shader => `<option value="${escape(shader.name)}">${escape(shader.name)}</option>`).join('')}</select></label></div><p id="result-count" class="scope" role="status" aria-live="polite">592 parameters</p>`;
+let reference = `<header><h1>TomBSDF Parameter Reference</h1><p>ME names, categories and declared ranges from the shipped manifest, with tooltips and reflection notes. <a href="UserManual.html#reflections-in-studio">Planar and SSR setup</a> requires the optional provider. Defaults not declared in the manifest remain shader defaults.</p>${nav}</header><main id="content"><div class="reference-tools"><label class="search">Search parameters<input id="parameter-search" type="search" placeholder="Name, category or description" autocomplete="off"></label><label>Shader<select id="shader-filter"><option value="">All modern shaders and rectangle control</option>${parameters.shaders.map(shader => `<option value="${escape(shader.name)}">${escape(shader.name)}</option>`).join('')}</select></label></div><p id="result-count" class="scope" role="status" aria-live="polite">${count} parameters</p>`;
 for (const shader of parameters.shaders) {
   reference += `<section data-parameter-shader="${escape(shader.name)}"><h2>${escape(shader.name)}</h2>`;
   const categories = [...new Set(shader.properties.map(property => property.category))];
@@ -150,6 +165,4 @@ const captureNotes = `# Showcase Capture Notes\n\n52 actual GPU images, captured
 await write('docs/Capture-Notes.md', captureNotes.replaceAll('\`', '`'));
 await write('docs/CaptureNotes.html', document('TomBSDF Capture Notes', `<header>${nav}</header><main id="content"><article>${rewriteLinks(renderMarkdown(captureNotes.replaceAll('\`', '`')))}</article></main>`, 'CaptureNotes.html'));
 
-const readme = await fs.readFile(path.join(root, 'README.md'), 'utf8');
-await write('README.md', readme.replaceAll('\`', '`'));
-console.log(JSON.stringify({ status: 'built', images: images.length, comparisons: groups.length, parameters: 592, pages: ['index.html', 'Gallery.html', 'UserManual.html', 'Reference.html', 'CaptureNotes.html'] }, null, 2));
+console.log(JSON.stringify({ status: 'built', images: images.length, comparisons: groups.length, parameters: count, pages: ['index.html', 'Gallery.html', 'UserManual.html', 'Reference.html', 'CaptureNotes.html'] }, null, 2));

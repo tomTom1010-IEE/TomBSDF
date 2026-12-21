@@ -15,6 +15,14 @@ is a separate documentation download, not a shader update.
 
 Seven modern entries cover opaque / cutout surfaces, premultiplied Alpha, Back/Front transparency, independent finite glass and two separate Tess displacement variants. Shared features include compensated GGX / Smith, EON diffuse, anisotropy, Probe / SH, AO, detail normals, specular AA, layered coat / absorption, thin film, POM local shadows and statistical Glints on supported entries.
 
+## Reflections in Studio
+
+**Mirror or wet road:** bind a Planar Reflection Surface to an opaque or cutout BSDF with the same group and a positive `PlanarReflectionWeight`. **Other glossy surfaces:** add Screen Space Reflection Settings. Unused coverage continues to a local probe, then sky. SH volumes light diffuse surfaces; they do not supply a mirror image.
+
+The material interface is in 0.2.1. The additional render passes need the **optional Infrastructure reflections build**, not just the two public zipmods. Without it, use normal probes and sky. Existing scenes do not opt into a new mirror.
+
+[Scene setup and troubleshooting](Tools/Showcase/Reflections.md) · [Reflections parameters](https://tomtom1010-iee.github.io/TomBSDF/Reference.html#reflections) · [Offline manual](docs/TomBSDF-UserManual.en.md) · [Rainline example](Tools/Showcase/Reflections.md#rainline-example)
+
 ## Use and Scope
 
 - Install [TomRenderInfrastructure KKS 0.1.1](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.1.1) first, then [TomBSDF 0.2.1](https://github.com/tomTom1010-IEE/TomBSDF/releases/tag/v0.2.1). For probe and SH items, replace the base's older resource zipmod with [Lighting Probes 0.2.6](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/lighting-probes-v0.2.6).
@@ -23,7 +31,7 @@ Seven modern entries cover opaque / cutout surfaces, premultiplied Alpha, Back/F
 - Core colors / physical shading retain their no-service fallback. The supported integrated installation uses the base's Companion **0.6.0 + matching Runtime/Core** for rectangles, screen refraction, transparent native-map reuse and automatic displacement bounds.
 - Coverage is not optical transmission. Glass is a finite screen / parallel-slab approximation, not full GGX BTDF, nested media or a solid lens. Rectangles are unshadowed.
 - Native Probe / SH needs scene data and the shared Probe runtime. No V+ / TomShadersX pack is required. No modern KK / Unity 5.6 port is included.
-- Screenshot promotion affects area integration only, not film / POM / Tess. The showcase is a visual reference, not forced character presets or an in-game performance claim.
+- The base companion promotes area integration for screenshots, not film / POM / Tess. The optional provider separately promotes planar and SSR captures. The showcase is a visual reference, not a performance claim.
 
 Coverage uses an opaque checker, glass uses the matching scene-buffer service, and shadow tests use a shadow-only blocker. The grazing-light POM group is identified explicitly. [Capture notes](https://tomtom1010-iee.github.io/TomBSDF/CaptureNotes.html) explain the common display transform and image provenance.
 

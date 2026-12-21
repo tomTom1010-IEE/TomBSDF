@@ -4,7 +4,9 @@ The checked-in `docs/` directory is a buildless GitHub Pages site, styled to
 match the sibling TomShadersX gallery. Hosting needs no Node / npm / Unity build.
 
 `Export-Parameters.ps1` uses the platform XML parser to export exact manifest
-categories / ranges / defaults and per-shader tooltip text. `build.mjs` checks
+categories / ranges / defaults and per-shader tooltip text. Supplemental help in
+`reflection-notes.json` explains the Reflections category without changing the
+shipped manifest or its tooltip catalog. `build.mjs` checks
 three explicitly accepted source runs, copies their 52 PNGs byte-for-byte, makes
 uniformly resized labeled comparison sheets, preserves the curated README, and generates the manual,
 reference and capture notes. It does not generate or enhance shader imagery.
@@ -15,12 +17,17 @@ npm --prefix Tools/Showcase install
 node Tools/Showcase/build.mjs . PATH_TO_FOUNDATION_REPORT PATH_TO_SURFACE_REPORT PATH_TO_SCENE_REPORT
 ```
 
-For installation/docs-only updates, do not rerender or recreate comparison PNGs.
-Update source Markdown, then run the shared
-`TomRenderInfrastructure/packaging/refresh_consumer_docs.py` with the TomX and
-BSDF checkout paths. It refreshes manual HTML and the base-first installation
-notice. Run it after a future full site export as well, so the dependency split
-remains visible without changing accepted image pixels.
+For documentation updates edit `Reflections.md` or the source chapters, then
+run the following with PowerShell 7 and the installed Marked module. This path
+uses the existing showcase index. It needs no GPU reports or image processing.
+
+```powershell
+pwsh -File Tools/Showcase/Export-Parameters.ps1
+node Tools/Showcase/build.mjs . --docs-only
+```
+
+Both modes generate the base installation notice and manual. Do not run the
+historical Infra1 migration script afterwards: it omits the optional provider.
 
 Source GPU reports are developer-local and deliberately excluded. Public
 `docs/showcase-data.json` retains their run IDs, image hashes, recorded settings

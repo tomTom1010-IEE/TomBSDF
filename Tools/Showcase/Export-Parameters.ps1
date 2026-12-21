@@ -3,6 +3,8 @@ $ErrorActionPreference = 'Stop'
 $module = Join-Path $Root 'Assets/Mods/TomShadersBSDF'
 [xml]$manifest = Get-Content -LiteralPath (Join-Path $module 'manifest.xml') -Raw
 [xml]$tips = Get-Content -LiteralPath (Join-Path $module 'Tooltips/tom_bsdf_tooltips.xml') -Raw
+$notes = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'reflection-notes.json') -Raw | ConvertFrom-Json -AsHashtable
+$used = @{}
 $shaders = foreach ($shader in $manifest.SelectNodes('/manifest/MaterialEditor/Shader')) {
     $name = $shader.GetAttribute('Name')
     if (-not $name.StartsWith('tom/', [StringComparison]::Ordinal)) { continue }
@@ -10,22 +12,31 @@ $shaders = foreach ($shader in $manifest.SelectNodes('/manifest/MaterialEditor/S
     $properties = foreach ($property in $shader.SelectNodes('Property')) {
         $id = $property.GetAttribute('Name')
         $text = $help.SelectSingleNode("Property[@Name='$id']")
-        if (-not $text -or -not $text.InnerText.Trim()) { throw "Missing tooltip: $name / $id" }
+        if ($property.GetAttribute('Category') -eq 'Reflections' -and $notes.ContainsKey($id)) {
+            $description = $notes[$id]
+            $used[$id] = $true
+        } elseif ($text) {
+            $description = $text.InnerText.Trim()
+        } else {
+            $description = ''
+        }
+        if (-not $description) { throw "Missing tooltip: $name / $id" }
         [ordered]@{
             name = $id
             type = $property.GetAttribute('Type')
             category = $property.GetAttribute('Category')
             range = $property.GetAttribute('Range')
             default = $property.GetAttribute('DefaultValue')
-            description = $text.InnerText.Trim()
+            description = $description
         }
     }
     [ordered]@{ name = $name; properties = @($properties) }
 }
+foreach ($id in $notes.Keys) { if (!$used[$id]) { throw "Unused reflection note: $id" } }
 $data = [ordered]@{
     schemaVersion = 1
     version = $manifest.manifest.version
-    source = 'Manifest and per-shader tooltip catalog; ME names omit the leading underscore.'
+    source = 'MaterialEditor manifest, per-shader tooltips and editorial reflection notes. ME names omit the leading underscore.'
     shaders = @($shaders)
 }
 $output = Join-Path $Root 'docs/parameter-data.json'
