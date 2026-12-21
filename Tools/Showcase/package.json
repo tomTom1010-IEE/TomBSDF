@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Build the static TomBSDF GitHub Pages showcase from verified Unity captures.",
   "devDependencies": {
+    "lucide": "1.8.0",
     "marked": "17.0.5",
     "sharp": "0.35.5"
   }

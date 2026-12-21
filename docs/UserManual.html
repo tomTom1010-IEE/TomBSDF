@@ -1,9 +1,23 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TomBSDF User Manual</title><meta name="description" content="TomBSDF physically based materials for Koikatsu Sunshine."><meta name="color-scheme" content="dark light"><meta property="og:title" content="TomBSDF User Manual"><meta property="og:description" content="TomBSDF physically based materials for Koikatsu Sunshine."><meta property="og:image" content="https://tomtom1010-iee.github.io/TomBSDF/Overview.png"><meta property="og:type" content="website"><link rel="canonical" href="https://tomtom1010-iee.github.io/TomBSDF/UserManual.html"><link rel="stylesheet" href="style.css"></head><body><a class="skip-link" href="#content">Skip to content</a><header><nav aria-label="Main"><a href="index.html">Sphere showcase</a><a href="UserManual.html">User manual</a><a href="Reference.html">Parameter reference</a><a href="Reference.html#reflections">Reflections</a><a href="Overview.png">Overview</a><a href="https://github.com/tomTom1010-IEE/TomBSDF">GitHub</a></nav></header><main id="content"><article><nav aria-label="Manual chapters"><ul class="toc"><li><a href="#installation">Installation</a></li><li><a href="#reflections-in-studio">Reflections in Studio</a></li><li><a href="#material-guide">Material Guide</a></li><li><a href="#release-profiles-dependencies-and-cost">Release Profiles, Dependencies And Cost</a></li><li><a href="#kks-materialeditor-acceptance">KKS / MaterialEditor Acceptance</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#rebuilding-the-source-overlay">Rebuilding The Source Overlay</a></li><li><a href="#tombsdf-release-status">TomBSDF Release Status</a></li></ul></nav><h1 id="tombsdf-user-manual">TomBSDF User Manual</h1>
-<p>For <strong>TomBSDF 0.2.1</strong>, KKS, Unity 2019.4.9f1 runtime, Built-in Forward / D3D11. Install <a href="https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.1.1">TomRenderInfrastructure KKS 0.1.1</a> first; shader packs no longer embed helper DLLs or Probe resources. Core shading retains its no-service fallback. Property names follow ME without a leading underscore.</p>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TomBSDF User Manual</title><meta name="description" content="TomBSDF physically based materials for Koikatsu Sunshine."><meta name="theme-color" content="#090a0c">
+<meta property="og:title" content="TomBSDF User Manual"><meta property="og:description" content="TomBSDF physically based materials for Koikatsu Sunshine.">
+<meta property="og:image" content="https://tomtom1010-iee.github.io/TomBSDF/rainline/street.webp"><meta property="og:type" content="website">
+<link rel="canonical" href="https://tomtom1010-iee.github.io/TomBSDF/UserManual.html"><link rel="stylesheet" href="style.css">
+<script src="showcase.js" defer></script>
+</head><body class="inside" id="top">
+<a class="skip-link" href="#content">Skip to content</a><div class="bar"><div class="wrap line">
+    <a class="brand" href="index.html"><i aria-hidden="true"></i>TomBSDF <small>0.2.1</small></a>
+    <nav aria-label="Main" id="primary"><a href="index.html#materials"><span lang="en">Materials</span><span lang="zh-CN">材质</span></a><a href="index.html#reflections"><span lang="en">Reflections</span><span lang="zh-CN">反射</span></a><a href="Gallery.html"><span lang="en">Gallery</span><span lang="zh-CN">图集</span></a><a href="UserManual.html" aria-current="page"><span lang="en">Manual</span><span lang="zh-CN">手册</span></a><a href="Reference.html"><span lang="en">Parameters</span><span lang="zh-CN">参数</span></a></nav>
+    <div class="actions"><div role="group" aria-label="Language" class="langs"><button lang="en" data-lang="en" aria-pressed="true">EN</button><button lang="zh-CN" data-lang="zh-CN" aria-pressed="false">中文</button></div>
+    <a class="download" title="Download" aria-label="Download" href="index.html#download"><span lang="en">Download</span><span lang="zh-CN">下载</span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></svg></a>
+    <button class="icon-btn toggle" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="primary"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+  </div></div><main id="content"><article><nav aria-label="Manual chapters"><ul class="toc"><li><a href="#installation">Installation</a></li><li><a href="#reflections-in-studio">Reflections in Studio</a></li><li><a href="#material-guide">Material Guide</a></li><li><a href="#release-profiles-dependencies-and-cost">Release Profiles, Dependencies And Cost</a></li><li><a href="#kks-materialeditor-acceptance">KKS / MaterialEditor Acceptance</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#rebuilding-the-source-overlay">Rebuilding The Source Overlay</a></li><li><a href="#tombsdf-release-status">TomBSDF Release Status</a></li></ul></nav><h1 id="tombsdf-user-manual">TomBSDF User Manual</h1>
+<p>For <strong>TomBSDF 0.2.1</strong>, KKS, Unity 2019.4.9f1 runtime, Built-in Forward / D3D11. Install <a href="https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.2.0">TomRenderInfrastructure KKS 0.2.0</a> first; shader packs no longer embed helper DLLs or Probe resources. Core shading retains its no-service fallback. Property names follow ME without a leading underscore.</p>
 <p>See <a href="#reflections-in-studio">Reflections in Studio</a> for scene items and the four reflection tiers. Showcase illustrations are separate Editor renders, not player frame-time measurements.</p>
 <h2 id="installation">Installation</h2>
-<p><strong>Install <a href="https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.1.1">TomRenderInfrastructure KKS 0.1.1</a>
+<p><strong>Install <a href="https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.2.0">TomRenderInfrastructure KKS 0.2.0</a>
 first</strong>, then the <a href="https://github.com/tomTom1010-IEE/TomBSDF/releases/tag/v0.2.1">TomBSDF 0.2.1 shader pack</a>.
 The shader release no longer embeds companion/Probe DLLs. Its <code>mods</code> folder
 contains the BSDF zipmod; shared DLLs and Probe resources
@@ -82,7 +96,7 @@ there are no automatic startup rendering tests.</p>
 acceptance does not assert individual coverage of every Maker, gameplay or
 third-party exporter combination.</p>
 <h3 id="optional-probe-and-capture-tools">Optional Probe And Capture Tools</h3>
-<p>Use the <a href="https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/lighting-probes-v0.2.6">Lighting Probes 0.2.6 resource update</a> in place of the base&#39;s older probe zipmod, with its zipmod in <code>mods/</code> and both
+<p>Use the <a href="https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/lighting-probes-v0.2.6">Lighting Probes 0.2.6 resource update</a> included in the 0.2.0 base, with its zipmod in <code>mods/</code> and both
 <code>KKS_TomProbe.dll</code> / <code>TomProbe.Runtime.dll</code> in <code>BepInEx/plugins/TomProbe/</code>.
 Items appear under <strong>Tom Lighting / Probes</strong>. It is an independent Studio-only
 tool; installing the full TomShadersX pack is unnecessary. Replace old 0.2.1
@@ -104,7 +118,8 @@ tessellation do not automatically promote. No replacement capture plugin is bund
 shader switch is not a semantic migration: duplicate the old material first
 and explicitly initialize new coverage / optical inputs.</p>
 <h2 id="reflections-in-studio">Reflections in Studio</h2>
-<p><strong>What is installed?</strong> TomBSDF 0.2.1 contains the material controls. Infrastructure 0.1.1 supplies the shared services. <a href="https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/lighting-probes-v0.2.6">Lighting Probes 0.2.6</a> supplies the invisible items. These public packages alone do <strong>not</strong> install the optional planar and screen-space reflection provider. For that, use the matching Core and both reflection DLLs from the same integration build. <a href="https://github.com/tomTom1010-IEE/TomRenderInfrastructure">Infrastructure setup and scene controls</a>.</p>
+<p><img src="rainline/front.webp" alt="Rainline in KKS Studio"></p>
+<p><strong>What is installed?</strong> TomBSDF 0.2.1 contains the material controls. The <a href="https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.2.0">Infrastructure 0.2.0 base</a> supplies shared services and Lighting Probes 0.2.6. To use planar and screen-space reflections, install the <strong>Reflections</strong> add-on from that same release. Without it, the settings items can be kept in the scene but the extra rendering passes will not run. <a href="https://github.com/tomTom1010-IEE/TomRenderInfrastructure/blob/main/docs/Reflections-Install.md">Installation and scene controls</a>.</p>
 <h3 id="choose-the-source">Choose the source</h3>
 <table>
 <thead>
@@ -145,6 +160,7 @@ and explicitly initialize new coverage / optical inputs.</p>
 <li>Keep <code>CoatIOR</code> at 1.333, use a separate ripple normal, raise <code>CoatNormalScale</code> from 0.02 to 0.05 and keep <code>CoatNormalBaseBlend</code> at 0. The ripple highlights are part of the material, independent of the falling rain particles.</li>
 </ul>
 <p>Both sides of the version comparison use this retuned road and capture preset 1 for the probes and SH volume. These are scene settings, not new material defaults.</p>
+<p><strong>Capture note:</strong> in some Rainline camera angles, SSR produced dark marks on the display case. At 4K with 2x supersampling one camera also showed a dark patch on the road even with SSR off. A native 4K shot at that angle avoided both artifacts. Check a trial frame before exporting a sequence.</p>
 <h3 id="reading-the-reflections-category">Reading the Reflections category</h3>
 <p>The order is <strong>selected plane, screen hit, local probe, sky</strong>. Each uses a fraction of the <em>remaining</em> reflection according to its weight and confidence. If the plane takes 50% and SSR accepts 50% of what remains, the shares are 50%, 25%, and 25% left for the probe and sky. Zero skips a tier. An intentionally dark probe is still valid. <code>SkyWeight</code> controls the last contribution, not the background drawn by the camera.</p>
 <ul>
@@ -893,4 +909,9 @@ splicing is a release solution. Counts describe RC1, not a fixed future target.<
 <p>No KK port, exact OpenPBR / spectral transport, full GGX BTDF, SSR, BSSRDF, caustics,
 nested media, colored shadows, automatic missing shadow maps or OIT is claimed.
 Read <a href="UserManual.html#release-profiles-dependencies-and-cost">profiles and costs</a> before enabling costly combinations.</p>
-</article></main><footer><p>TomBSDF 0.2.1 · Unity 2019.4.9f1 · Built-in Forward · D3D11</p><p>The RC1 gallery shows packaged-shader Editor renders; fixed display transform. Not an in-game GPU benchmark. <a href="https://github.com/tomTom1010-IEE/TomBSDF">Source</a> · <a href="CaptureNotes.html">Capture notes</a> · <a href="https://github.com/tomTom1010-IEE/TomBSDF/blob/main/LICENSE">License</a></p></footer></body></html>
+</article></main>
+<footer class="wrap"><div class="line"><a class="brand" href="#top"><i aria-hidden="true"></i>TomBSDF</a>
+<nav aria-label="Resources"><a href="CaptureNotes.html"><span lang="en">Capture notes</span><span lang="zh-CN">拍摄说明</span></a><a href="Overview.png"><span lang="en">Sphere sheet</span><span lang="zh-CN">材质球总览</span></a><a href="https://github.com/tomTom1010-IEE/TomBSDF">GitHub</a><a href="https://github.com/tomTom1010-IEE/TomBSDF/blob/main/LICENSE">License</a><a href="lucide-license.txt">Lucide</a></nav>
+<a class="up" href="#top" title="Back to top" aria-label="Back to top"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></a></div>
+<div class="meta">KOIKATSU SUNSHINE &nbsp; / &nbsp; UNITY 2019.4.9F1 &nbsp; / &nbsp; FORWARD &nbsp; / &nbsp; D3D11</div></footer>
+</body></html>

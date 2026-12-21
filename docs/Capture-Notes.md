@@ -1,5 +1,11 @@
 # Showcase Capture Notes
 
+## Rainline in Studio
+
+The opening photographs and comparison slider are KKS Studio captures with TomBSDF 0.2.1 and Lighting Probes 0.2.6. The photographs use 4K sources, including a crop for the ripple detail. The 1920 x 1080 comparison uses the same road and camera, Filmic ACES 1.2 and hidden rain particles. WebP versions are resized or encoded for display, not pixel tests. [Comparison conditions and known issues](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/blob/main/docs/Reflections-Install.md#rainline-comparison).
+
+## Sphere gallery
+
 52 actual GPU images, captured from the accepted RC1 Bundle, not generated illustrations or photographs. All source images are 768x768 and copied byte-for-byte into this gallery. Comparison boards resize uniformly and add captions outside the render.
 
 ## Shared Conditions
@@ -15,7 +21,7 @@
 
 Bundle SHA256: `0904d5aa53b43639d02660c040ae8a08d1774c38af965ceefe0335c22890c200`. The material's shader-owned tables come from that Bundle. Public [showcase data](showcase-data.json) records the source image SHA256, all captured public material settings, light notes and source run IDs. [Parameter data](parameter-data.json) comes from the shipped manifest and tooltip catalog.
 
-The full private developer fixture / raw GPU and compiler evidence remains outside this repository. No user character or scene is used. These images do not replace manual KKS acceptance or establish whole-scene GPU performance.
+The full private developer fixture / raw GPU and compiler evidence remains outside this repository. No user character or scene is used in the sphere tests. These images do not replace manual KKS acceptance or establish whole-scene GPU performance.
 
 ## Interpretation
 

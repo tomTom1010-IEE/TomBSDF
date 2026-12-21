@@ -1,7 +1,6 @@
 # Showcase Build Tools
 
-The checked-in `docs/` directory is a buildless GitHub Pages site, styled to
-match the sibling TomShadersX gallery. Hosting needs no Node / npm / Unity build.
+The checked-in `docs/` directory is a buildless GitHub Pages site, with a bilingual Rainline showcase, interactive comparison and full sphere gallery. Hosting needs no Node / npm / Unity build.
 
 `Export-Parameters.ps1` uses the platform XML parser to export exact manifest
 categories / ranges / defaults and per-shader tooltip text. Supplemental help in
@@ -18,7 +17,7 @@ node Tools/Showcase/build.mjs . PATH_TO_FOUNDATION_REPORT PATH_TO_SURFACE_REPORT
 ```
 
 For documentation updates edit `Reflections.md` or the source chapters, then
-run the following with PowerShell 7 and the installed Marked module. This path
+run the following with PowerShell 7 and the installed Marked and Lucide modules. This path
 uses the existing showcase index. It needs no GPU reports or image processing.
 
 ```powershell
@@ -42,7 +41,7 @@ no credentials, private paths or node_modules are published.
 ## Hosting
 
 GitHub Pages publishes branch `main`, folder `/docs`, with `.nojekyll` for the
-buildless files. The repository homepage points to
+buildless files. The home page and gallery use the templates in `site.mjs`, shared `docs/style.css` and `docs/showcase.js`. The self-hosted Rainline plates in `docs/rainline/` are display copies of actual captures; they are not sphere inputs. No remote fonts or runtime CDN are required. Preserve the Lucide license alongside compiled pages. The repository homepage points to
 `https://tomtom1010-iee.github.io/TomBSDF/`. Routes are `index.html` / `Gallery.html`,
 `UserManual.html`, `Reference.html` and `CaptureNotes.html`. Relative assets work
 under the project path and when opened directly from a source checkout.

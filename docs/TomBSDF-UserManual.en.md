@@ -1,12 +1,12 @@
 # TomBSDF User Manual
 
-For **TomBSDF 0.2.1**, KKS, Unity 2019.4.9f1 runtime, Built-in Forward / D3D11. Install [TomRenderInfrastructure KKS 0.1.1](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.1.1) first; shader packs no longer embed helper DLLs or Probe resources. Core shading retains its no-service fallback. Property names follow ME without a leading underscore.
+For **TomBSDF 0.2.1**, KKS, Unity 2019.4.9f1 runtime, Built-in Forward / D3D11. Install [TomRenderInfrastructure KKS 0.2.0](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.2.0) first; shader packs no longer embed helper DLLs or Probe resources. Core shading retains its no-service fallback. Property names follow ME without a leading underscore.
 
 See [Reflections in Studio](#reflections-in-studio) for scene items and the four reflection tiers. Showcase illustrations are separate Editor renders, not player frame-time measurements.
 
 ## Installation
 
-**Install [TomRenderInfrastructure KKS 0.1.1](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.1.1)
+**Install [TomRenderInfrastructure KKS 0.2.0](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.2.0)
 first**, then the [TomBSDF 0.2.1 shader pack](https://github.com/tomTom1010-IEE/TomBSDF/releases/tag/v0.2.1).
 The shader release no longer embeds companion/Probe DLLs. Its `mods` folder
 contains the BSDF zipmod; shared DLLs and Probe resources
@@ -83,7 +83,7 @@ third-party exporter combination.
 
 ### Optional Probe And Capture Tools
 
-Use the [Lighting Probes 0.2.6 resource update](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/lighting-probes-v0.2.6) in place of the base's older probe zipmod, with its zipmod in `mods/` and both
+Use the [Lighting Probes 0.2.6 resource update](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/lighting-probes-v0.2.6) included in the 0.2.0 base, with its zipmod in `mods/` and both
 `KKS_TomProbe.dll` / `TomProbe.Runtime.dll` in `BepInEx/plugins/TomProbe/`.
 Items appear under **Tom Lighting / Probes**. It is an independent Studio-only
 tool; installing the full TomShadersX pack is unnecessary. Replace old 0.2.1
@@ -110,7 +110,7 @@ and explicitly initialize new coverage / optical inputs.
 
 ## Reflections in Studio
 
-**What is installed?** TomBSDF 0.2.1 contains the material controls. Infrastructure 0.1.1 supplies the shared services. [Lighting Probes 0.2.6](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/lighting-probes-v0.2.6) supplies the invisible items. These public packages alone do **not** install the optional planar and screen-space reflection provider. For that, use the matching Core and both reflection DLLs from the same integration build. [Infrastructure setup and scene controls](https://github.com/tomTom1010-IEE/TomRenderInfrastructure).
+**What is installed?** TomBSDF 0.2.1 contains the material controls. The [Infrastructure 0.2.0 base](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.2.0) supplies shared services and Lighting Probes 0.2.6. To use planar and screen-space reflections, install the **Reflections** add-on from that same release. Without it, the settings items can be kept in the scene but the extra rendering passes will not run. [Installation and scene controls](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/blob/main/docs/Reflections-Install.md).
 
 ### Choose the source
 
@@ -134,6 +134,8 @@ In the [Infrastructure comparison](https://github.com/tomTom1010-IEE/TomRenderIn
 - Keep `CoatIOR` at 1.333, use a separate ripple normal, raise `CoatNormalScale` from 0.02 to 0.05 and keep `CoatNormalBaseBlend` at 0. The ripple highlights are part of the material, independent of the falling rain particles.
 
 Both sides of the version comparison use this retuned road and capture preset 1 for the probes and SH volume. These are scene settings, not new material defaults.
+
+**Capture note:** in some Rainline camera angles, SSR produced dark marks on the display case. At 4K with 2x supersampling one camera also showed a dark patch on the road even with SSR off. A native 4K shot at that angle avoided both artifacts. Check a trial frame before exporting a sequence.
 
 ### Reading the Reflections category
 

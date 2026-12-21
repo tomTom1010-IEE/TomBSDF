@@ -1,6 +1,6 @@
 # Reflections in Studio
 
-**What is installed?** TomBSDF 0.2.1 contains the material controls. Infrastructure 0.1.1 supplies the shared services. [Lighting Probes 0.2.6](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/lighting-probes-v0.2.6) supplies the invisible items. These public packages alone do **not** install the optional planar and screen-space reflection provider. For that, use the matching Core and both reflection DLLs from the same integration build. [Infrastructure setup and scene controls](https://github.com/tomTom1010-IEE/TomRenderInfrastructure).
+**What is installed?** TomBSDF 0.2.1 contains the material controls. The [Infrastructure 0.2.0 base](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/releases/tag/v0.2.0) supplies shared services and Lighting Probes 0.2.6. To use planar and screen-space reflections, install the **Reflections** add-on from that same release. Without it, the settings items can be kept in the scene but the extra rendering passes will not run. [Installation and scene controls](https://github.com/tomTom1010-IEE/TomRenderInfrastructure/blob/main/docs/Reflections-Install.md).
 
 ## Choose the source
 
@@ -24,6 +24,8 @@ In the [Infrastructure comparison](https://github.com/tomTom1010-IEE/TomRenderIn
 - Keep `CoatIOR` at 1.333, use a separate ripple normal, raise `CoatNormalScale` from 0.02 to 0.05 and keep `CoatNormalBaseBlend` at 0. The ripple highlights are part of the material, independent of the falling rain particles.
 
 Both sides of the version comparison use this retuned road and capture preset 1 for the probes and SH volume. These are scene settings, not new material defaults.
+
+**Capture note:** in some Rainline camera angles, SSR produced dark marks on the display case. At 4K with 2x supersampling one camera also showed a dark patch on the road even with SSR off. A native 4K shot at that angle avoided both artifacts. Check a trial frame before exporting a sequence.
 
 ## Reading the Reflections category
 
