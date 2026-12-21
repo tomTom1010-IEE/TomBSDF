@@ -592,7 +592,31 @@
     <div class="legend"><div class="views"><button data-arm="base" aria-pressed="true"><span lang="en">Previous release</span><span lang="zh-CN">上一发行版</span></button><button data-arm="ssr" aria-pressed="false"><span lang="en">SSR only</span><span lang="zh-CN">仅开启 SSR</span></button></div>
     <a class="arrow" href="UserManual.html#reflections-in-studio"><span lang="en">Scene setup</span><span lang="zh-CN">场景设置</span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
     <p class="scope"><span lang="en">Same road, camera and exposure. Falling rain hidden in these comparison shots.</span><span lang="zh-CN">对照使用相同的路面材质、机位和曝光，临时隐藏了雨粒子。</span></p>
-    <div class="tiers"><div><span class="meta">01</span><h3><span lang="en">Planar</span><span lang="zh-CN">平面</span></h3><p><span lang="en">A mirror or puddle can reflect objects outside the main view.</span><span lang="zh-CN">镜面和水洼可以映出主视图之外的物体。</span></p></div><div><span class="meta">02</span><h3><span lang="en">Screen space</span><span lang="zh-CN">屏幕空间</span></h3><p><span lang="en">Visible opaque surfaces supply the next layer of detail.</span><span lang="zh-CN">屏幕内可见的不透明物体补充倒影细节。</span></p></div><div><span class="meta">03</span><h3><span lang="en">Local probes</span><span lang="zh-CN">局部探针</span></h3><p><span lang="en">A captured room fills the gaps left by screen traces.</span><span lang="zh-CN">局部捕获的房间环境填补屏幕追踪的空缺。</span></p></div><div><span class="meta">04</span><h3><span lang="en">Sky</span><span lang="zh-CN">天空</span></h3><p><span lang="en">Sky lighting supplies the remaining share.</span><span lang="zh-CN">最后由天空提供剩下的环境反射。</span></p></div></div>
+    <section class="architecture" id="architecture" aria-labelledby="architecture-title">
+    <div class="architecture-intro">
+      <h3 id="architecture-title"><span lang="en">Reflection architecture</span><span lang="zh-CN">反射架构</span></h3>
+      <p class="scope"><span lang="en">Each stage takes a fraction of the pixel’s remaining reflection. A miss leaves the full remainder for the next stage.</span><span lang="zh-CN">反射份额按像素逐级分配。每一级只取剩余份额的一部分，未命中时全部留给下一级。</span></p>
+    </div>
+    <figure class="flowchart" lang="en">
+    <a class="chart-image" href="diagrams/TomBSDF-Reflection-Flowchart.en.svg" target="_blank" rel="noopener">
+      <img loading="lazy" width="2180" height="1600" src="diagrams/TomBSDF-Reflection-Flowchart.en.svg" alt="Per-pixel reflection flow: planar, SSR, local probes and sky each take a share of the remainder before blending.">
+    </a>
+    <figcaption>
+      <a class="arrow" href="diagrams/TomBSDF-Reflection-Flowchart.en.svg" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>View full size</a>
+      <a class="arrow" href="diagrams/TomBSDF-Reflection-Flowchart.en.svg" download target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download SVG</a>
+    </figcaption>
+  </figure>
+    <figure class="flowchart" lang="zh-CN">
+    <a class="chart-image" href="diagrams/TomBSDF-Reflection-Flowchart.zh-CN.svg" target="_blank" rel="noopener">
+      <img loading="lazy" width="2180" height="1600" src="diagrams/TomBSDF-Reflection-Flowchart.zh-CN.svg" alt="逐像素反射流程：平面、SSR、局部探针和天空依次分配剩余份额，最后加权合成。">
+    </a>
+    <figcaption>
+      <a class="arrow" href="diagrams/TomBSDF-Reflection-Flowchart.zh-CN.svg" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>查看原图</a>
+      <a class="arrow" href="diagrams/TomBSDF-Reflection-Flowchart.zh-CN.svg" download target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载 SVG</a>
+    </figcaption>
+  </figure>
+    <ol class="tiers"><li><span class="meta" aria-hidden="true">01</span><h4><span lang="en">Planar</span><span lang="zh-CN">平面反射</span></h4><p><span lang="en">A mirror or puddle can reflect objects outside the main view.</span><span lang="zh-CN">镜面和水洼可以映出主视图之外的物体。</span></p></li><li><span class="meta" aria-hidden="true">02</span><h4><span lang="en">Screen space (SSR)</span><span lang="zh-CN">屏幕空间反射（SSR）</span></h4><p><span lang="en">Screen traces pick up visible opaque surfaces.</span><span lang="zh-CN">沿屏幕深度追踪，采样当前画面可见的不透明表面。</span></p></li><li><span class="meta" aria-hidden="true">03</span><h4><span lang="en">Local probes</span><span lang="zh-CN">局部反射探针</span></h4><p><span lang="en">A captured room fills the gaps left by screen traces.</span><span lang="zh-CN">探针捕获的周围环境填补屏幕追踪的空缺。</span></p></li><li><span class="meta" aria-hidden="true">04</span><h4><span lang="en">Sky</span><span lang="zh-CN">天空环境</span></h4><p><span lang="en">The sky supplies the remaining share.</span><span lang="zh-CN">最后由天空提供剩下的环境反射。</span></p></li></ol>
+  </section>
    </div>
   </section><section id="download" class="wrap install">
  <div id="infrastructure-install"><div class="kicker">WINDOWS &nbsp; / &nbsp; D3D11</div><h2><span lang="en">Get TomBSDF</span><span lang="zh-CN">下载与安装</span></h2>
