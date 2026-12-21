@@ -18,7 +18,7 @@ button{padding:0;background:none;border:0;cursor:pointer}
 button:hover{color:var(--accent)}
 img{display:block;max-width:100%;height:auto}
 svg{flex:none;vertical-align:middle}
-[hidden],html[lang="en"] span[lang="zh-CN"],html[lang="zh-CN"] span[lang="en"]{display:none!important}
+[hidden],html[lang="en"] :is(span,figure)[lang="zh-CN"],html[lang="zh-CN"] :is(span,figure)[lang="en"]{display:none!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .wrap{width:calc(100% - var(--gutter) * 2);max-width:1480px;margin-inline:auto}
 .line,.brand,.actions,.line nav,.icon-btn,.download,.langs,.arrow,.views,.frame-actions,.frame-steps,.browse,.study-title,.legend,.atlas-end,.dialog-nav,.up{display:flex;align-items:center}
@@ -116,10 +116,17 @@ details p,.preview-notes p{margin-block:12px;color:#d0d2d6}
 .tag.left{left:18px}
 .tag.right{right:18px;color:var(--accent)}
 .legend{margin-bottom:14px}
-.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:54px}
-.tiers>div{border-top:1px solid #4a4b50;padding-top:12px}
-.tiers span.meta{color:var(--accent)}
-.tiers h3{margin:14px 0 6px;font:700 24px/1.22 var(--display)}
+.architecture{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:auto 1fr;column-gap:5%;border-top:1px solid var(--line);margin-top:60px;padding-top:48px}
+.architecture-intro h3{font:750 36px/1.16 var(--display);margin-bottom:14px}
+.flowchart{grid-column:2;grid-row:1/3;align-self:center}
+.chart-image{display:block;cursor:zoom-in}
+.flowchart figcaption{display:flex;gap:12px;justify-content:space-between;padding:0}
+.flowchart .arrow{min-height:44px}
+.tiers{display:grid;gap:18px;margin:28px 0 0;padding:0;list-style:none}
+.tiers li{display:grid;grid-template-columns:32px 1fr;border-top:1px solid #414346;padding-top:14px;align-content:start}
+.tiers .meta{color:var(--accent);padding-top:4px}
+.tiers h4{margin:0 0 5px;font:700 21px/1.22 var(--display)}
+.tiers p{grid-column:2}
 .tiers p,.install p,.scope{color:#b4b9be;line-height:1.5;max-width:74ch}
 .study .scope{margin-bottom:22px}
 .install{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
@@ -198,7 +205,9 @@ label.search{flex:1}
  .chapter-head h1,.chapter-head h2,.install h2{font-size:46px}
  .line nav{gap:16px;font-size:13px}
  .choose select{width:310px;font-size:14px}
- .tiers{grid-template-columns:1fr 1fr}
+ .architecture{grid-template-columns:1fr;grid-template-rows:auto;gap:26px}
+ .flowchart{grid-area:auto}
+ .tiers{grid-template-columns:1fr 1fr;margin:0;gap:24px 32px}
  .atlas,.chapter,.install{padding-block:54px}
  .grid{gap:10px}
  figcaption b{font-size:16px}
@@ -265,8 +274,11 @@ label.search{flex:1}
  .tag.left{left:8px}
  .tag.right{right:8px}
  .divider svg{width:34px;height:34px;padding:6px}
- .tiers{margin-top:32px;gap:22px}
- .tiers h3{font-size:20px}
+ .architecture{margin-top:32px;padding-top:30px;gap:16px}
+ .architecture-intro h3{font-size:28px}
+ .tiers{gap:16px}
+ .tiers h4{font-size:18px}
+ .flowchart .arrow{font-size:13px}
  .downloads a{font-size:17px;gap:12px;min-height:65px}
  .preview{display:grid;grid-template-columns:100%;grid-template-rows:39svh minmax(0,1fr);height:90svh}
  .readout{padding:10px 14px 0}
@@ -282,6 +294,7 @@ label.search{flex:1}
  .parameter-table th:nth-child(2){width:24%}
 }
 @media(max-width:535px){
+ .tiers{grid-template-columns:1fr}
  .inside section[data-parameter-shader] h2{font-size:20px;overflow-wrap:anywhere}
  .hero h1{font-size:68px}
  .line .download{font-size:0;gap:0;width:34px;justify-content:center}

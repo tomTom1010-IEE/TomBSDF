@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2180" height="1600" viewBox="0 0 2180 1600" xml:lang="en" role="img" aria-labelledby="name description">
+  <title id="name">TomBSDF Reflection Fallback Flowchart</title>
+  <desc id="description">When environment reflections are off, the result is zero. Otherwise, for each pixel, the base and clearcoat layers independently allocate a unit share to planar reflections, screen-space reflections, local probes and sky, in that order. Each tier takes its acceptance factor times the remaining share. The weighted colors are summed before applying overall intensity and specular occlusion.</desc>
+  <defs>
+    <style>
+      text {font-family:Arial,"Microsoft YaHei","Noto Sans SC","PingFang SC","Source Han Sans SC",sans-serif;font-size:29px;text-anchor:middle;fill:#333}
+      .title {font-size:50px;font-weight:700;fill:#5d5d5d}
+      .sub {font-size:29px;fill:#7d8793}
+      .bold {font-weight:700}
+      .detail {font-size:25px}
+      .small {font-size:24px}
+      .branch {font-size:25px;font-weight:700}
+      .eq {font-family:"Cambria Math","DejaVu Sans","Segoe UI Symbol",sans-serif;font-size:32px}
+      .weight {font-family:"Cambria Math","DejaVu Sans","Segoe UI Symbol",sans-serif;font-size:30px}
+      .node {stroke:#5e5e5e;stroke-width:3.7;stroke-linejoin:round;fill:#fff}
+      .input {fill:#c2e4f6}
+      .eval {fill:#ffedae}
+      .assign {fill:#c8e8af}
+      .mix {fill:#f8d2de}
+      .output {fill:#87bee5}
+      .link {fill:none;stroke:#5e5e5e;stroke-width:2.9;stroke-linejoin:round;marker-end:url(#arrow)}
+      .data {stroke-dasharray:11 9;stroke-width:2.6}
+      .left {text-anchor:start}
+    </style>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="16" refX="21" refY="8" orient="auto">
+      <path d="M0 0L22 8 0 16Z" fill="#5e5e5e"/>
+    </marker>
+  </defs>
+  <rect width="2180" height="1600" fill="#fff"/>
+  <g id="heading">
+    <text class="title" x="1090" y="87">TomBSDF Reflection Fallback</text>
+    <path d="M762 114H1418" stroke="#a8b0ba" stroke-width="3"/>
+    <text class="sub" x="1090" y="162">Per-pixel evaluation for the base and clearcoat layers</text>
+  </g>
+  <g id="legend">
+    <path class="link " d="M1772 76h91"/>
+    <text x="1886" y="85" class="small left">Processing flow</text>
+    <path class="link data" d="M1772 133h91"/>
+    <text x="1886" y="142" class="small left">Data input</text>
+  </g>
+  <g id="material">
+    <rect class="node " x="78" y="45" width="288" height="122" rx="10"/>
+    <text x="222" y="100" class="bold">BSDF material</text>
+    <text x="222" y="139" class="detail">Current shading point</text>
+    <path class="link " d="M222 169V195"/>
+    <path class="node" d="M216 201Q222 198 228 201L396 285Q406 290 396 295L228 379Q222 382 216 379L48 295Q38 290 48 285Z"/>
+    <text x="222" y="282" class="">Reflections</text>
+    <text x="222" y="321" class="">enabled?</text>
+    <path class="link " d="M404 290H479"/>
+    <text x="442" y="274" class="branch">Yes</text>
+    <rect class="node eval" x="484" y="222" width="344" height="136" rx="10"/>
+    <text x="656" y="279" class="bold">Read material inputs</text>
+    <text x="656" y="323" class="detail">Normal, roughness, weights</text>
+    <path class="link " d="M830 290H911"/>
+    <rect class="node assign" x="916" y="222" width="328" height="136" rx="10"/>
+    <text x="1080" y="278" class="bold">Initial share</text>
+    <text x="1080" y="327" class="eq">R₀ = 1</text>
+    <path class="link " d="M1080 360V544"/>
+    <path class="link " d="M222 383V446"/>
+    <text x="250" y="423" class="branch">No</text>
+    <path class="node output" transform="translate(222 490)" d="M-96 -40H142Q154 -40 151 -28L120 30Q117 40 106 40H-142Q-154 40 -151 28L-120 -30Q-117 -40 -105 -40Z"/>
+    <text x="222" y="499" class="detail">Zero reflection</text>
+  </g>
+  <g id="acceptance-rule">
+    <text x="1410" y="263" class="left bold">Acceptance factor aᵢ</text>
+    <text x="1410" y="308" class="detail left">Material weights, masks and sample validity determine aᵢ.</text>
+    <text x="1410" y="350" class="detail left">A miss or a zero weight leaves the remaining share intact.</text>
+  </g>
+  <g id="tier-allocation" transform="translate(0 80)">
+  <g id="planar">
+    <path class="node input" transform="translate(222 540)" d="M-112 -64H158Q170 -64 167 -52L136 54Q133 64 122 64H-158Q-170 64 -167 52L-136 -54Q-133 -64 -121 -64Z"/>
+    <text x="222" y="532" class="bold">Mirror camera</text>
+    <text x="222" y="572" class="detail">Color and depth</text>
+    <path class="link data" d="M376 540H478"/>
+    <rect class="node eval" x="483" y="469" width="346" height="142" rx="10"/>
+    <text x="656" y="527" class="bold">Planar reflection</text>
+    <text x="656" y="573" class="detail">Group, bounds, range fade</text>
+    <path class="link " d="M831 540H911"/>
+    <rect class="node assign" x="916" y="469" width="328" height="142" rx="10"/>
+    <text x="1080" y="527" class="bold">Planar share</text>
+    <text x="1080" y="576" class="eq">w₁ = R₀ × a₁</text>
+    <path class="link " d="M1246 540H1596Q1612 540 1612 556V790"/>
+    <text x="1415" y="522" class="eq">w₁ × C₁</text>
+    <path class="link " d="M1080 613v91"/>
+    <text x="1103" y="668" class="left weight">R₁ = R₀ − w₁</text>
+  </g>
+  <g id="ssr">
+    <path class="node input" transform="translate(222 780)" d="M-112 -64H158Q170 -64 167 -52L136 54Q133 64 122 64H-158Q-170 64 -167 52L-136 -54Q-133 -64 -121 -64Z"/>
+    <text x="222" y="772" class="bold">Source camera</text>
+    <text x="222" y="812" class="detail">Opaque color + depth</text>
+    <path class="link data" d="M376 780H478"/>
+    <rect class="node eval" x="483" y="709" width="346" height="142" rx="10"/>
+    <text x="656" y="752" class="bold">Screen-space<tspan x="656" dy="34">reflection (SSR)</tspan></text>
+    <text x="656" y="825" class="detail">Trace and test depth</text>
+    <path class="link " d="M831 780H911"/>
+    <rect class="node assign" x="916" y="709" width="328" height="142" rx="10"/>
+    <text x="1080" y="767" class="bold">SSR share</text>
+    <text x="1080" y="816" class="eq">w₂ = R₁ × a₂</text>
+    <path class="link " d="M1246 780H1378Q1394 780 1394 796V837Q1394 853 1410 853H1442"/>
+    <text x="1319" y="762" class="eq">w₂ × C₂</text>
+    <path class="link " d="M1080 853v91"/>
+    <text x="1103" y="908" class="left weight">R₂ = R₁ − w₂</text>
+  </g>
+  <g id="probe">
+    <path class="node input" transform="translate(222 1020)" d="M-112 -64H158Q170 -64 167 -52L136 54Q133 64 122 64H-158Q-170 64 -167 52L-136 -54Q-133 -64 -121 -64Z"/>
+    <text x="222" y="1012" class="bold">Reflection probes</text>
+    <text x="222" y="1052" class="detail">Local cubemaps</text>
+    <path class="link data" d="M376 1020H478"/>
+    <rect class="node eval" x="483" y="949" width="346" height="142" rx="10"/>
+    <text x="656" y="1007" class="bold">Local probes</text>
+    <text x="656" y="1053" class="detail">Box projection and blending</text>
+    <path class="link " d="M831 1020H911"/>
+    <rect class="node assign" x="916" y="949" width="328" height="142" rx="10"/>
+    <text x="1080" y="1007" class="bold">Probe share</text>
+    <text x="1080" y="1056" class="eq">w₃ = R₂ × a₃</text>
+    <path class="link " d="M1246 1020H1378Q1394 1020 1394 1004V963Q1394 947 1410 947H1442"/>
+    <text x="1319" y="1002" class="eq">w₃ × C₃</text>
+    <path class="link " d="M1080 1093v91"/>
+    <text x="1103" y="1148" class="left weight">R₃ = R₂ − w₃</text>
+  </g>
+  <g id="sky">
+    <path class="node input" transform="translate(222 1260)" d="M-112 -64H158Q170 -64 167 -52L136 54Q133 64 122 64H-158Q-170 64 -167 52L-136 -54Q-133 -64 -121 -64Z"/>
+    <text x="222" y="1252" class="bold">Skybox</text>
+    <text x="222" y="1292" class="detail">Sky cubemap</text>
+    <path class="link data" d="M376 1260H478"/>
+    <rect class="node eval" x="483" y="1189" width="346" height="142" rx="10"/>
+    <text x="656" y="1247" class="bold">Sky reflection</text>
+    <text x="656" y="1293" class="detail">Sample along reflected ray</text>
+    <path class="link " d="M831 1260H911"/>
+    <rect class="node assign" x="916" y="1189" width="328" height="142" rx="10"/>
+    <text x="1080" y="1247" class="bold">Sky share</text>
+    <text x="1080" y="1296" class="eq">w₄ = R₃ × a₄</text>
+    <path class="link " d="M1246 1260H1596Q1612 1260 1612 1244V1010"/>
+    <text x="1415" y="1242" class="eq">w₄ × C₄</text>
+  </g>
+  <g id="resolve">
+    <rect class="node mix" x="1447" y="795" width="330" height="210" rx="10"/>
+    <text x="1612" y="853" class="bold">Weighted blend</text>
+    <text x="1612" y="907" class="eq">L = ∑ wᵢ Cᵢ</text>
+    <text x="1612" y="961" class="detail"><tspan x="1612" dy="-14">Apply intensity and</tspan><tspan x="1612" dy="32">specular occlusion</tspan></text>
+    <path class="link " d="M1779 900H1846"/>
+    <path class="node output" transform="translate(1990 900)" d="M-98 -70H144Q156 -70 153 -58L122 60Q119 70 108 70H-144Q-156 70 -153 58L-122 -60Q-119 -70 -107 -70Z"/>
+    <text x="1990" y="891" class="bold">Output</text>
+    <text x="1990" y="934" class="">Reflected light</text>
+  </g>
+  <g id="notation">
+    <path d="M64 1392H2116" stroke="#c6ccd2" stroke-width="2"/>
+    <text x="138" y="1467" class="eq">Cᵢ</text>
+    <text x="190" y="1467" class="detail left">Tier color</text>
+    <text x="648" y="1467" class="eq">aᵢ</text>
+    <text x="700" y="1467" class="detail left">Acceptance factor</text>
+    <text x="1158" y="1467" class="eq">wᵢ</text>
+    <text x="1210" y="1467" class="detail left">Allocated share</text>
+    <text x="1668" y="1467" class="eq">Rᵢ</text>
+    <text x="1720" y="1467" class="detail left">Remaining share</text>
+  </g>
+  </g>
+</svg>

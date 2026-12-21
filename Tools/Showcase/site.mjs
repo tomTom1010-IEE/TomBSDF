@@ -143,6 +143,40 @@ function masthead(){
   </header>`;
 }
 
+function flowchart(lang) {
+  const zh = lang==='zh-CN';
+  const file = `diagrams/TomBSDF-Reflection-Flowchart.${lang}.svg`;
+  const alt = zh ? '逐像素反射流程：平面、SSR、局部探针和天空依次分配剩余份额，最后加权合成。'
+    : 'Per-pixel reflection flow: planar, SSR, local probes and sky each take a share of the remainder before blending.';
+  return `<figure class="flowchart" lang="${lang}">
+    <a class="chart-image" href="${file}" target="_blank" rel="noopener">
+      <img loading="lazy" width="2180" height="1600" src="${file}" alt="${alt}">
+    </a>
+    <figcaption>
+      <a class="arrow" href="${file}" target="_blank" rel="noopener">${icon('Maximize2',16)}${zh?'查看原图':'View full size'}</a>
+      <a class="arrow" href="${file}" download target="_blank" rel="noopener">${icon('Download',16)}${zh?'下载 SVG':'Download SVG'}</a>
+    </figcaption>
+  </figure>`;
+}
+
+function architecture() {
+  const stages = [
+    ['Planar','平面反射','A mirror or puddle can reflect objects outside the main view.','镜面和水洼可以映出主视图之外的物体。'],
+    ['Screen space (SSR)','屏幕空间反射（SSR）','Screen traces pick up visible opaque surfaces.','沿屏幕深度追踪，采样当前画面可见的不透明表面。'],
+    ['Local probes','局部反射探针','A captured room fills the gaps left by screen traces.','探针捕获的周围环境填补屏幕追踪的空缺。'],
+    ['Sky','天空环境','The sky supplies the remaining share.','最后由天空提供剩下的环境反射。']
+  ];
+  return `<section class="architecture" id="architecture" aria-labelledby="architecture-title">
+    <div class="architecture-intro">
+      <h3 id="architecture-title">${bi('Reflection architecture','反射架构')}</h3>
+      <p class="scope">${bi('Each stage takes a fraction of the pixel’s remaining reflection. A miss leaves the full remainder for the next stage.','反射份额按像素逐级分配。每一级只取剩余份额的一部分，未命中时全部留给下一级。')}</p>
+    </div>
+    ${flowchart('en')}
+    ${flowchart('zh-CN')}
+    <ol class="tiers">${stages.map(([en,zh,a,b],i)=>`<li><span class="meta" aria-hidden="true">${num(i+1)}</span><h4>${bi(en,zh)}</h4><p>${bi(a,b)}</p></li>`).join('')}</ol>
+  </section>`;
+}
+
 function comparison(){
   return `<section id="reflections" class="chapter">
    <div class="wrap"><div class="chapter-head"><div><div class="kicker">KKS STUDIO &nbsp; / &nbsp; RAINLINE</div><h2>${bi('Reflections','分层反射')}</h2></div>
@@ -159,7 +193,7 @@ function comparison(){
     <div class="legend"><div class="views"><button data-arm="base" aria-pressed="true">${bi('Previous release','上一发行版')}</button><button data-arm="ssr" aria-pressed="false">${bi('SSR only','仅开启 SSR')}</button></div>
     ${link('UserManual.html#reflections-in-studio','Scene setup','场景设置')}</div>
     <p class="scope">${bi('Same road, camera and exposure. Falling rain hidden in these comparison shots.','对照使用相同的路面材质、机位和曝光，临时隐藏了雨粒子。')}</p>
-    <div class="tiers">${[['Planar','平面','A mirror or puddle can reflect objects outside the main view.','镜面和水洼可以映出主视图之外的物体。'],['Screen space','屏幕空间','Visible opaque surfaces supply the next layer of detail.','屏幕内可见的不透明物体补充倒影细节。'],['Local probes','局部探针','A captured room fills the gaps left by screen traces.','局部捕获的房间环境填补屏幕追踪的空缺。'],['Sky','天空','Sky lighting supplies the remaining share.','最后由天空提供剩下的环境反射。']].map(([en,zh,a,b],i)=>`<div><span class="meta">${num(i+1)}</span><h3>${bi(en,zh)}</h3><p>${bi(a,b)}</p></div>`).join('')}</div>
+    ${architecture()}
    </div>
   </section>`;
 }
