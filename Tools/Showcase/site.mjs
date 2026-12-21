@@ -145,7 +145,7 @@ function masthead(){
 
 function flowchart(lang) {
   const zh = lang==='zh-CN';
-  const file = `diagrams/TomBSDF-Reflection-Flowchart.${lang}.svg`;
+  const file = `diagrams/TomBSDF-Reflection-Flowchart.dark.${lang}.svg`;
   const alt = zh ? '逐像素反射流程：平面、SSR、局部探针和天空依次分配剩余份额，最后加权合成。'
     : 'Per-pixel reflection flow: planar, SSR, local probes and sky each take a share of the remainder before blending.';
   return `<figure class="flowchart" lang="${lang}">

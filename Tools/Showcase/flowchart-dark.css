@@ -1,0 +1,17 @@
+svg > rect {fill:#101113}
+text,.title {fill:#f4f4f1}
+.sub,.small,#notation .detail {fill:#b4b9be}
+#heading path,#notation path {stroke:#414346}
+.link {stroke:#b0b4ba;stroke-width:3.4}
+.data {stroke:#91b8ce}
+#arrow path {fill:#b0b4ba}
+.node {fill:#191b1e;stroke:#7e8287;stroke-width:3}
+.input {fill:#15232b;stroke:#6796ac}
+.eval {fill:#202225;stroke:#84888d}
+.assign {fill:#2b2118;stroke:#ce9256}
+.mix {fill:#332619;stroke:#ffbc73}
+.output {fill:#ffbc73;stroke:#ffbc73}
+.output + text,.output + text + text {fill:#101113;font-weight:700}
+.input + text,#notation .eq {fill:#a7ddf7}
+.assign + text,.mix + text,#acceptance-rule .bold,.branch {fill:#ffbc73}
+.weight,.link + .eq {fill:#e4d6c5}
