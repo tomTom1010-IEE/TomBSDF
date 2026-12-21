@@ -50,6 +50,21 @@ export function document(title, body, file, {script='', description='TomBSDF phy
 }
 
 const sectionNames=['硬表面材质','金属与粗糙度','各向异性与切线方向','独立清漆层','薄膜干涉','底层、细节与清漆法线','裁切、覆盖与双面透明','微表面闪点','视差与局部自阴影','曲面细分与置换','玻璃与屏幕折射','原生光、环境光与面光','原生实时阴影'];
+const studyNotes=[
+ '四种硬表面的起始搭配，仅供参考，不会自动套用到角色上。',
+ '同一块铜色金属，只改变感知粗糙度。注意高光的宽度和边界。',
+ '左图是各向同性对照，后三张只转动拉丝方向。',
+ '改变清漆的覆盖率和粗糙度，观察表层高光与底层反射的变化。',
+ '深色非金属上使用同一层清漆。左图关闭薄膜，后三张分别改变膜厚。',
+ '用方向已知的程序化法线贴图，分开观察底层、细节与清漆表面。',
+ '用不透明棋盘格区分裁切和覆盖率。这里展示的是遮挡，不是玻璃透射。',
+ '闪点固定在 UV 上，随机种子为 17。只有底层直射光产生闪点，探针和矩形面光的反射仍然平滑。',
+ '同一套砖墙高度、颜色和法线贴图，主光以掠射角照入。视差映射不会改变球体轮廓。',
+ '白色保持外轮廓，黑色向内置换，深度以米为单位。右图使用独立的 CutoutTess 着色器。',
+ '以不透明背景为参照，比较玻璃反射、厚度、吸收和粗糙透射。',
+ '分别展示直接光、环境光和矩形面光。面光由场景插件提供，不投射阴影。',
+ '用只投影的遮挡物比较方向光和点光源的原生阴影。缺失的阴影图不会额外补绘。'
+];
 const sampleNames=[
  '着色塑料','暖铜色金属','拉丝银','清漆涂层',
  ...['0.08','0.22','0.45','0.70'].map(v=>'金属粗糙度 '+v),
@@ -83,7 +98,7 @@ function atlas(groups,images,home){
   const sets=groups.map(([id,title,desc],i)=>`<section class="study" id="${id}" data-set="${i}">
    <div class="study-title"><h3><span class="meta">${num(i+1)} / 13</span>${bi(title,sectionNames[i])}</h3>
    <a title="Comparison sheet" href="${id}-board.png">${bi('Comparison sheet','整组原图')}${icon('ArrowUpRight',16)}</a></div>
-${home?'':`   <p class="scope">${h(desc)}</p>`}
+${home?'':`   <p class="scope">${bi(desc,studyNotes[i])}</p>`}
    <div class="grid">${images.filter(m=>m.group===i+1).map(sphere).join('')}</div>
   </section>`).join('');
   return `<section id="materials" class="atlas wrap">
