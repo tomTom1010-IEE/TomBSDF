@@ -1,11 +1,10 @@
-# Preserve the exact audited source/native bytes; do not convert CRLF/LF.
+# Preserve the audited source, native IDs and lookup data exactly.
 * -text
 *.shader diff
 *.cginc diff
 *.cs diff
+*.compute diff
 *.xml diff
-*.json diff
 *.meta diff
-# Necessary generated LUTs, not disposable build/test artifacts.
-Assets/Mods/TomShadersBSDF/ResourcesData/TomBSDFAnisotropyEnergyV1.asset filter=lfs diff=lfs merge=lfs -text
-Assets/Mods/TomShadersBSDF/ResourcesData/TomBSDFFilmEnergyV1.asset filter=lfs diff=lfs merge=lfs -text
+*.json diff
+*.bin binary
